@@ -1,0 +1,3179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeLand</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.2) 0%, transparent 50%),
+                linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="0.5" fill="rgba(255,255,255,0.1)"/><circle cx="75" cy="75" r="0.3" fill="rgba(255,255,255,0.05)"/><circle cx="50" cy="10" r="0.4" fill="rgba(255,255,255,0.08)"/><circle cx="10" cy="60" r="0.2" fill="rgba(255,255,255,0.06)"/><circle cx="90" cy="40" r="0.3" fill="rgba(255,255,255,0.04)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            filter: blur(40px);
+            z-index: -1;
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            text-shadow: 
+                0 2px 10px rgba(0,0,0,0.3),
+                0 0 30px rgba(255,255,255,0.2),
+                0 0 60px rgba(255,255,255,0.1);
+            background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 50%, #e0f2fe 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .header p {
+            font-size: 1.3rem;
+            opacity: 0.95;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            font-weight: 300;
+            letter-spacing: 0.01em;
+        }
+
+        .section {
+            margin-bottom: 60px;
+        }
+
+        .section-title {
+            color: white;
+            font-size: 1.9rem;
+            margin-bottom: 30px;
+            text-align: center;
+            background: 
+                linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.05) 100%),
+                rgba(255, 255, 255, 0.08);
+            padding: 20px 25px;
+            border-radius: 20px;
+            backdrop-filter: blur(20px);
+            box-shadow: 
+                0 8px 32px rgba(0,0,0,0.15),
+                inset 0 1px 0 rgba(255,255,255,0.2),
+                0 1px 0 rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.1);
+            position: relative;
+            overflow: hidden;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+        }
+
+        .section-title::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes glow {
+            0%, 100% { 
+                box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+            }
+            50% { 
+                box-shadow: 0 0 30px rgba(255, 255, 255, 0.2);
+            }
+        }
+
+        .phone-mockup {
+            animation: slideInUp 0.6s ease-out;
+        }
+
+        .phone-mockup:nth-child(2) { animation-delay: 0.1s; }
+        .phone-mockup:nth-child(3) { animation-delay: 0.2s; }
+        .phone-mockup:nth-child(4) { animation-delay: 0.3s; }
+
+        .header h1 {
+            animation: glow 3s ease-in-out infinite;
+        }
+
+        .pages-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(375px, 1fr));
+            gap: 30px;
+            justify-items: center;
+        }
+
+        .phone-mockup {
+            width: 375px;
+            height: 812px;
+            background: 
+                linear-gradient(145deg, #1a1a1a 0%, #000000 50%, #1a1a1a 100%);
+            border-radius: 40px;
+            padding: 8px;
+            box-shadow: 
+                0 25px 50px rgba(0, 0, 0, 0.4),
+                0 10px 20px rgba(0, 0, 0, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                inset 0 -1px 0 rgba(0, 0, 0, 0.5);
+            position: relative;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .phone-mockup::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, 
+                rgba(255, 255, 255, 0.1) 0%, 
+                transparent 25%, 
+                transparent 75%, 
+                rgba(255, 255, 255, 0.05) 100%);
+            border-radius: 42px;
+            z-index: -1;
+        }
+
+        .phone-mockup:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 
+                0 35px 70px rgba(0, 0, 0, 0.5),
+                0 15px 30px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.15),
+                0 0 50px rgba(255, 255, 255, 0.05);
+        }
+
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(135deg, #ffffff 0%, #fafafa 100%);
+            border-radius: 32px;
+            overflow: hidden;
+            position: relative;
+            font-size: 14px;
+            box-shadow: 
+                inset 0 1px 0 rgba(255, 255, 255, 0.8),
+                inset 0 0 20px rgba(0, 0, 0, 0.02);
+        }
+
+        .status-bar {
+            height: 44px;
+            background: transparent;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            font-size: 12px;
+            font-weight: 600;
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 10;
+        }
+
+        .page-content {
+            padding: 60px 32px 100px 32px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .page-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .back-btn {
+            font-size: 16px;
+            color: #666;
+            cursor: pointer;
+        }
+
+        .welcome-content {
+            text-align: center;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            padding: 0 20px;
+        }
+
+        .logo {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .welcome-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .welcome-subtitle {
+            font-size: 16px;
+            color: #666;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .btn-primary {
+            background: 
+                linear-gradient(135deg, #ec4899 0%, #be185d 20%, #a855f7 80%, #7c3aed 100%);
+            color: white;
+            border: none;
+            padding: 18px 28px;
+            border-radius: 18px;
+            font-size: 16px;
+            font-weight: 600;
+            width: 100%;
+            margin-top: 20px;
+            box-shadow: 
+                0 8px 25px rgba(236, 72, 153, 0.35),
+                0 3px 10px rgba(168, 85, 247, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.6s;
+        }
+
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 
+                0 12px 35px rgba(236, 72, 153, 0.45),
+                0 5px 15px rgba(168, 85, 247, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(-1px) scale(1.01);
+        }
+
+        .btn-secondary {
+            background: 
+                linear-gradient(135deg, #3b82f6 0%, #1d4ed8 20%, #8b5cf6 80%, #6d28d9 100%);
+            color: white;
+            border: none;
+            padding: 18px 28px;
+            border-radius: 18px;
+            font-size: 16px;
+            font-weight: 600;
+            width: 100%;
+            margin-top: 10px;
+            box-shadow: 
+                0 8px 25px rgba(59, 130, 246, 0.35),
+                0 3px 10px rgba(139, 92, 246, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-secondary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.6s;
+        }
+
+        .btn-secondary:hover::before {
+            left: 100%;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 
+                0 12px 35px rgba(59, 130, 246, 0.45),
+                0 5px 15px rgba(139, 92, 246, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .user-card {
+            background: 
+                linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.9) 100%);
+            border-radius: 16px;
+            padding: 24px;
+            margin: 12px 0;
+            box-shadow: 
+                0 8px 25px rgba(0, 0, 0, 0.08),
+                0 3px 10px rgba(0, 0, 0, 0.05),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .user-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.6s;
+        }
+
+        .user-card:hover::before {
+            transform: translateX(100%);
+        }
+
+        .user-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 
+                0 15px 40px rgba(0, 0, 0, 0.12),
+                0 8px 20px rgba(0, 0, 0, 0.08),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        }
+
+        .user-card .icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .user-card h3 {
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .user-card p {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .code-input {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .code-digit {
+            width: 40px;
+            height: 40px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .code-digit:focus {
+            border-color: #ec4899;
+            box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.1);
+        }
+
+        .stats-card {
+            background: 
+                linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 252, 0.9) 100%);
+            border-radius: 16px;
+            padding: 24px;
+            margin: 18px 0;
+            box-shadow: 
+                0 10px 30px rgba(0, 0, 0, 0.08),
+                0 4px 12px rgba(0, 0, 0, 0.04),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stats-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.3), transparent);
+        }
+
+        .stats-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .points-badges {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .scenario-card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin: 10px 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .scenario-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .scenario-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .scenario-icon {
+            font-size: 24px;
+        }
+
+        .scenario-title {
+            font-size: 16px;
+            font-weight: 600;
+            flex: 1;
+        }
+
+        .scenario-rating {
+            color: #fbbf24;
+        }
+
+        .scenario-desc {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .scenario-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 12px;
+            color: #888;
+        }
+
+        .progress-bar {
+            background: #e5e7eb;
+            height: 8px;
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #ec4899, #a855f7);
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .question-card {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .question-text {
+            font-size: 16px;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .answer-option {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 12px;
+            margin: 8px 0;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .answer-option:hover {
+            border-color: #3b82f6;
+            background: #f0f9ff;
+        }
+
+        .badges-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .badge-item {
+            background: white;
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .badge-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .badge-icon {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+
+        .badge-name {
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .skill-bar {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+        }
+
+        .skill-name {
+            flex: 1;
+            font-size: 14px;
+        }
+
+        .skill-progress {
+            flex: 2;
+            height: 6px;
+            background: #e5e7eb;
+            border-radius: 3px;
+            margin-left: 10px;
+            overflow: hidden;
+        }
+
+        .skill-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ec4899, #a855f7);
+            border-radius: 3px;
+        }
+
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: white;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding-bottom: 20px;
+        }
+
+        .nav-item {
+            text-align: center;
+            font-size: 12px;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-item.active {
+            color: #ec4899;
+        }
+
+        .nav-icon {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        .age-selector {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin: 20px 0;
+        }
+
+        .age-btn {
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            background: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .age-btn.selected {
+            border-color: #ec4899;
+            background: #fdf2f8;
+            color: #ec4899;
+        }
+
+        .avatar-selector {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            font-size: 32px;
+        }
+
+        .avatar-option {
+            padding: 8px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .avatar-option.selected {
+            background: #fdf2f8;
+            transform: scale(1.2);
+        }
+
+        .chart-container {
+            height: 120px;
+            background: #f8fafc;
+            border-radius: 8px;
+            margin: 15px 0;
+            display: flex;
+            align-items: end;
+            justify-content: space-around;
+            padding: 10px;
+        }
+
+        .chart-bar {
+            background: linear-gradient(180deg, #ec4899, #a855f7);
+            border-radius: 4px 4px 0 0;
+            width: 20px;
+            min-height: 10px;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+
+        .toggle {
+            width: 40px;
+            height: 20px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .toggle.active {
+            background: #ec4899;
+        }
+
+        .toggle::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: white;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: all 0.2s;
+        }
+
+        .toggle.active::after {
+            left: 22px;
+        }
+
+        .page-label {
+            position: absolute;
+            bottom: -45px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: 
+                linear-gradient(135deg, rgba(0, 0, 0, 0.9) 0%, rgba(30, 30, 30, 0.95) 100%);
+            color: white;
+            padding: 10px 18px;
+            border-radius: 25px;
+            font-size: 12px;
+            white-space: nowrap;
+            font-weight: 600;
+            box-shadow: 
+                0 8px 25px rgba(0, 0, 0, 0.3),
+                0 3px 10px rgba(0, 0, 0, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            letter-spacing: 0.5px;
+        }
+
+        /* 渐变背景变体 */
+        .child-gradient {
+            background: 
+                linear-gradient(135deg, #ec4899 0%, #be185d 25%, #a855f7 75%, #7c3aed 100%);
+            box-shadow: 
+                0 8px 25px rgba(236, 72, 153, 0.3),
+                0 3px 10px rgba(168, 85, 247, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .parent-gradient {
+            background: 
+                linear-gradient(135deg, #3b82f6 0%, #1d4ed8 25%, #8b5cf6 75%, #6d28d9 100%);
+            box-shadow: 
+                0 8px 25px rgba(59, 130, 246, 0.3),
+                0 3px 10px rgba(139, 92, 246, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .universal-gradient {
+            background: 
+                linear-gradient(135deg, #a855f7 0%, #7c3aed 25%, #ec4899 75%, #be185d 100%);
+            box-shadow: 
+                0 8px 25px rgba(168, 85, 247, 0.3),
+                0 3px 10px rgba(236, 72, 153, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .search-bar {
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            border-radius: 20px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            width: 100%;
+        }
+
+        .search-bar:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .timer-hint {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .result-stars {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            font-size: 32px;
+            margin: 20px 0;
+        }
+
+        .achievement-card {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: white;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .learning-points {
+            background: #f0f9ff;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+        }
+
+        .learning-points h4 {
+            color: #1e40af;
+            margin-bottom: 10px;
+        }
+
+        .learning-points ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .learning-points li {
+            color: #374151;
+            margin: 5px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .learning-points li::before {
+            content: '•';
+            color: #3b82f6;
+            position: absolute;
+            left: 0;
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .pages-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .phone-mockup {
+                transform: scale(0.9);
+                margin-bottom: 20px;
+            }
+
+            .container {
+                padding: 10px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .section-title {
+                font-size: 1.4rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .phone-mockup {
+                transform: scale(0.8);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="pages-grid">
+                
+                <!-- 1. Welcome Page -->
+                <div class="phone-mockup">
+                    <div class="phone-screen universal-gradient">
+                        <div class="status-bar" style="color: white;">
+                            <span>9:41</span>
+                            <span>🔋 100%</span>
+                        </div>
+                        <div class="welcome-content">
+                            <div class="logo">🏰</div>
+                            <div class="welcome-title" style="color: white; font-size: 28px;">SafeLand</div>
+                            <div style="color: white; font-size: 32px; margin: 20px 0;">🌟</div>
+                            <div class="welcome-title" style="color: white; font-size: 20px;">Welcome to SafeLand!</div>
+                            <div class="welcome-subtitle" style="color: rgba(255,255,255,0.9); margin: 20px 0;">
+                                Learn online safety through<br>
+                                fun interactive adventures
+                            </div>
+                            <button class="btn-primary" style="background: rgba(255,255,255,0.2); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.3);">
+                                🚀 Start Adventure
+                            </button>
+                            <div style="color: white; font-size: 24px; margin-top: 30px;">✨ 🌈 ⭐</div>
+                        </div>
+                    </div>
+                    <div class="page-label">1. Welcome Page</div>
+                </div>
+
+                <!-- 2. User Select -->
+                <div class="phone-mockup">
+                    <div class="phone-screen">
+                        <div class="status-bar">
+                            <span>9:41</span>
+                            <span>🔋 100%</span>
+                        </div>
+                        <div class="page-content">
+                            <div class="page-title">
+                                <span class="back-btn">←</span> SafeLand
+                            </div>
+                            <div style="text-align: center; margin: 40px 0 30px;">
+                                <h2 style="font-size: 24px; color: #333;">Who are you?</h2>
+                            </div>
+                            <div class="user-card child-gradient" style="color: white;">
+                                <div class="icon">👧 👦</div>
+                                <h3>I'm a Child</h3>
+                                <p style="color: rgba(255,255,255,0.9);">Ready to learn & play!</p>
+                            </div>
+                            <div class="user-card parent-gradient" style="color: white;">
+                                <div class="icon">👨‍👩‍👧‍👦</div>
+                                <h3>I'm a Parent</h3>
+                                <p style="color: rgba(255,255,255,0.9);">Monitor & guide learning</p>
+                            </div>
+                            <div style="text-align: center; margin-top: 40px; font-size: 24px;">
+                                🌟 ✨ 🎈
+                            </div>
+                        </div>
+                    </div>
+                    <div class="page-label">2. User Select</div>
+                </div>
+
+                <!-- 3. Child Login -->
+                <div class="phone-mockup">
+                    <div class="phone-screen">
+                        <div class="status-bar">
+                            <span>9:41</span>
+                            <span>🔋 100%</span>
+                        </div>
+                        <div class="page-content">
+                            <div class="page-title">
+                                <span class="back-btn">←</span> Child Login
+                            </div>
+                            <div style="text-align: center; margin: 20px 0;">
+                                <h2 style="font-size: 24px; color: #333;">👋 Hi there!</h2>
+                                <p style="color: #666; margin-top: 10px; font-size: 16px;">Enter your secret code</p>
+                            </div>
+                            <div style="display: flex; justify-content: center; gap: 20px; margin: 30px 0; font-size: 14px;">
+                                <span style="color: #ec4899; font-weight: 600; border-bottom: 2px solid #ec4899; padding-bottom: 5px;">🔤 Text Mode</span>
+                                <span style="color: #666;">|</span>
+                                <span style="color: #666;">😊 Emoji Mode</span>
+                            </div>
+                            <div class="code-input">
+                                <input type="text" class="code-digit" value="A">
+                                <input type="text" class="code-digit" value="B">
+                                <input type="text" class="code-digit" value="C">
+                                <input type="text" class="code-digit" value="1">
+                                <input type="text" class="code-digit" value="2">
+                                <input type="text" class="code-digit" value="3">
+                            </div>
+                            <button class="btn-primary">
+                                🚀 Start Adventure
+                            </button>
+                            <div style="text-align: center; margin-top: 40px; font-size: 24px;">
+                                🎮 🌟 ⭐ 🎈 🌈
+                            </div>
+                        </div>
+                    </div>
+                    <div class="page-label">3. Child Login (Text)</div>
+                </div>
+
+                <!-- 4. Child Login (Emoji) -->
+                <div class="phone-mockup">
+                    <div class="phone-screen">
+                        <div class="status-bar">
+                            <span>9:41</span>
+                            <span>🔋 100%</span>
+                        </div>
+                        <div class="page-content">
+                            <div class="page-title">
+                                <span class="back-btn">←</span> Child Login
+                            </div>
+                            <div style="text-align: center; margin: 20px 0;">
+                                <h2 style="font-size: 24px; color: #333;">👋 Hi there!</h2>
+                                <p style="color: #666; margin-top: 10px; font-size: 16px;">Enter your secret code</p>
+                            </div>
+                            <div style="display: flex; justify-content: center; gap: 20px; margin: 30px 0; font-size: 14px;">
+                                <span style="color: #666;">🔤 Text Mode</span>
+                                <span style="color: #666;">|</span>
+                                <span style="color: #ec4899; font-weight: 600; border-bottom: 2px solid #ec4899; padding-bottom: 5px;">😊 Emoji Mode</span>
+                            </div>
+                            <div class="code-input">
+                                <div class="code-digit" style="display: flex; align-items: center; justify-content: center; font-size: 24px; border-color: #ec4899;">🐶</div>
+                                <div class="code-digit" style="display: flex; align-items: center; justify-content: center; font-size: 24px; border-color: #ec4899;">🌟</div>
+                                <div class="code-digit" style="display: flex; align-items: center; justify-content: center; font-size: 24px; border-color: #ec4899;">🎈</div>
+                                <div class="code-digit" style="display: flex; align-items: center; justify-content: center; font-size: 24px; border-color: #ec4899;">🍎</div>
+                                <div class="code-digit" style="display: flex; align-items: center; justify-content: center; font-size: 24px; border-color: #ec4899;">🚀</div>
+                                <div class="code-digit" style="display: flex; align-items: center; justify-content: center; font-size: 24px; border-color: #ec4899;">🌈</div>
+                            </div>
+                            <div style="margin: 30px 0;">
+                                <h3 style="color: #333; margin-bottom: 15px; text-align: center;">Choose your emojis:</h3>
+                                <div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin: 20px 0;">
+                                    <div style="padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; text-align: center; font-size: 24px; cursor: pointer; transition: all 0.3s ease;" onclick="this.style.borderColor='#ec4899'; this.style.background='#fdf2f8';">🐶</div>
+                                    <div style="padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; text-align: center; font-size: 24px; cursor: pointer; transition: all 0.3s ease;" onclick="this.style.borderColor='#ec4899'; this.style.background='#fdf2f8';">🐱</div>
+                                    <div style="padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; text-align: center; font-size: 24px; cursor: pointer; transition: all 0.3s ease;" onclick="this.style.borderColor='#ec4899'; this.style.background='#fdf2f8';">🌟</div>
+                                    <div style="padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; text-align: center; font-size: 24px; cursor: pointer; transition: all 0.3s ease;" onclick="this.style.borderColor='#ec4899'; this.style.background='#fdf2f8';">🎈</div>
+                                    <div style="padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; text-align: center; font-size: 24px; cursor: pointer; transition: all 0.3s ease;" onclick="this.style.borderColor='#ec4899'; this.style.background='#fdf2f8';">🍎</div>
+                                    <div style="padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; text-align: center; font-size: 24px; cursor: pointer; transition: all 0.3s ease;" onclick="this.style.borderColor='#ec4899'; this.style.background='#fdf2f8';">🚀</div>
+                                    <div style="padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; text-align: center; font-size: 24px; cursor: pointer; transition: all 0.3s ease;" onclick="this.style.borderColor='#ec4899'; this.style.background='#fdf2f8';">🌈</div>
+                                    <div style="padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; text-align: center; font-size: 24px; cursor: pointer; transition: all 0.3s ease;" onclick="this.style.borderColor='#ec4899'; this.style.background='#fdf2f8';">🎮</div>
+                                    <div style="padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; text-align: center; font-size: 24px; cursor: pointer; transition: all 0.3s ease;" onclick="this.style.borderColor='#ec4899'; this.style.background='#fdf2f8';">🎯</div>
+                                    <div style="padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; text-align: center; font-size: 24px; cursor: pointer; transition: all 0.3s ease;" onclick="this.style.borderColor='#ec4899'; this.style.background='#fdf2f8';">⭐</div>
+                                    <div style="padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; text-align: center; font-size: 24px; cursor: pointer; transition: all 0.3s ease;" onclick="this.style.borderColor='#ec4899'; this.style.background='#fdf2f8';">🏆</div>
+                                    <div style="padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; text-align: center; font-size: 24px; cursor: pointer; transition: all 0.3s ease;" onclick="this.style.borderColor='#ec4899'; this.style.background='#fdf2f8';">🎊</div>
+                                </div>
+                            </div>
+                            <button class="btn-primary">
+                                🚀 Start Adventure
+                            </button>
+                        </div>
+                    </div>
+                    <div class="page-label">4. Child Login (Emoji)</div>
+                </div>
+
+                <!-- 5. Parent Login -->
+                <div class="phone-mockup">
+                    <div class="phone-screen">
+                        <div class="status-bar">
+                            <span>9:41</span>
+                            <span>🔋 100%</span>
+                        </div>
+                        <div class="page-content">
+                            <div class="page-title">
+                                <span class="back-btn">←</span> Parent Login
+                            </div>
+                            <div style="text-align: center; margin: 20px 0 40px;">
+                                <h2 style="font-size: 24px; color: #333;">👨‍👩‍👧‍👦 Welcome Back</h2>
+                            </div>
+                            <div class="input-group">
+                                <label>Email</label>
+                                <input type="email" class="input-field" value="parent@example.com">
+                            </div>
+                            <div class="input-group">
+                                <label>Password</label>
+                                <input type="password" class="input-field" value="••••••••">
+                            </div>
+                            <button class="btn-secondary">
+                                🔐 Login
+                            </button>
+                            <div style="text-align: center; margin-top: 30px; color: #666;">
+                                <p>Don't have an account?</p>
+                                <p style="color: #3b82f6; font-weight: 600; margin-top: 10px; cursor: pointer;">📝 Register Here</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="page-label">5. Parent Login</div>
+                </div>
+
+                <!-- 6. Parent Register -->
+                <div class="phone-mockup">
+                    <div class="phone-screen">
+                        <div class="status-bar">
+                            <span>9:41</span>
+                            <span>🔋 100%</span>
+                        </div>
+                        <div class="page-content">
+                            <div class="page-title">
+                                <span class="back-btn">←</span> Create Account (1/3)
+                            </div>
+                            <div style="text-align: center; margin: 20px 0;">
+                                <h2 style="font-size: 20px; color: #333;">📝 Parent Information</h2>
+                            </div>
+                            <div class="input-group">
+                                <label>Username</label>
+                                <input type="text" class="input-field" placeholder="Enter username">
+                            </div>
+                            <div class="input-group">
+                                <label>Email</label>
+                                <input type="email" class="input-field" placeholder="your@email.com">
+                            </div>
+                            <div class="input-group">
+                                <label>Password</label>
+                                <div style="position: relative;">
+                                    <input type="password" class="input-field" placeholder="••••••••">
+                                    <span style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: #10b981; font-size: 12px;">💪 Strong</span>
+                                </div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px; margin: 20px 0;">
+                                <input type="checkbox" id="terms" checked>
+                                <label for="terms" style="font-size: 14px; color: #666;">☑️ I agree to Terms & Privacy</label>
+                            </div>
+                            <button class="btn-secondary">
+                                ➡️ Next
+                            </button>
+                        </div>
+                    </div>
+                    <div class="page-label">6. Parent Register</div>
+                </div>
+
+                <!-- 7. Create Child -->
+                <div class="phone-mockup">
+                    <div class="phone-screen">
+                        <div class="status-bar">
+                            <span>9:41</span>
+                            <span>🔋 100%</span>
+                        </div>
+                        <div class="page-content">
+                            <div class="page-title">
+                                <span class="back-btn">←</span> Create Account (2/3)
+                            </div>
+                            <div style="text-align: center; margin: 20px 0;">
+                                <h2 style="font-size: 20px; color: #333;">👶 Child Information</h2>
+                            </div>
+                            <div class="input-group">
+                                <label>Child's Name</label>
+                                <input type="text" class="input-field" placeholder="Enter child's name">
+                            </div>
+                            <div class="input-group">
+                                <label>Age</label>
+                                <div class="age-selector">
+                                    <button class="age-btn">6</button>
+                                    <button class="age-btn">7</button>
+                                    <button class="age-btn selected">8</button>
+                                    <button class="age-btn">9</button>
+                                    <button class="age-btn">10</button>
+                                    <button class="age-btn">11</button>
+                                    <button class="age-btn">12</button>
+                                    <button class="age-btn">13</button>
+                                    <button class="age-btn">14</button>
+                                    <button class="age-btn">15</button>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label>Choose Avatar</label>
+                                <div class="avatar-selector">
+                                    <span class="avatar-option">👧</span>
+                                    <span class="avatar-option selected">👦</span>
+                                    <span class="avatar-option">🧒</span>
+                                    <span class="avatar-option">👶</span>
+                                    <span class="avatar-option">🙋‍♀️</span>
+                                    <span class="avatar-option">🙋‍♂️</span>
+                                </div>
+                            </div>
+                            <button class="btn-secondary">
+                                🔗 Create Binding Code
+                            </button>
+                        </div>
+                    </div>
+                    <div class="page-label">7. Create Child</div>
+                </div>
+
+                <!-- 8. Set Binding Code (Text) -->
+                <div class="phone-mockup">
+                    <div class="phone-screen">
+                        <div class="status-bar">
+                            <span>9:41</span>
+                            <span>🔋 100%</span>
+                        </div>
+                        <div class="page-content">
+                            <div class="page-title">
+                                <span class="back-btn">←</span> Create Account (3/3)
+                            </div>
+                            <div style="text-align: center; margin: 20px 0;">
+                                <h2 style="font-size: 20px; color: #333;">🔐 Set Binding Code</h2>
+                                <p style="color: #666; margin-top: 10px; font-size: 14px;">This code lets your child login</p>
+                            </div>
+                            <div style="display: flex; justify-content: center; gap: 20px; margin: 30px 0; font-size: 14px;">
+                                <span style="color: #ec4899; font-weight: 600; border-bottom: 2px solid #ec4899; padding-bottom: 5px;">🔤 Text Mode</span>
+                                <span style="color: #666;">|</span>
+                                <span style="color: #666;">😊 Emoji Mode</span>
+                            </div>
+                            <div class="code-input">
+                                <input type="text" class="code-digit" value="A">
+                                <input type="text" class="code-digit" value="B">
+                                <input type="text" class="code-digit" value="C">
+                                <input type="text" class="code-digit" value="1">
+                                <input type="text" class="code-digit" value="2">
+                                <input type="text" class="code-digit" value="3">
+                            </div>
+                            <div style="background: #fef3c7; border-radius: 8px; padding: 15px; margin: 20px 0; text-align: center;">
+                                <p style="color: #92400e; font-weight: 600; margin-bottom: 5px;">💡 Remember this code!</p>
+                                <p style="color: #92400e; font-size: 14px;">Your child will need it to login</p>
+                            </div>
+                            <button class="btn-secondary">
+                                ✅ Complete Registration
+                            </button>
+                            <div style="text-align: center; margin-top: 20px; font-size: 20px;">
+                                🎉 Almost done! 🎉
+                            </div>
+                        </div>
+                    </div>
+                    <div class="page-label">8. Set Binding Code (Text)</div>
+                </div>
+
+                <!-- 9. Set Binding Code (Emoji) -->
+                <div class="phone-mockup">
+                    <div class="phone-screen">
+                        <div class="status-bar">
+                            <span>9:41</span>
+                            <span>🔋 100%</span>
+                        </div>
+                        <div class="page-content">
+                            <div class="page-title">
+                                <span class="back-btn">←</span> Create Account (3/3)
+                            </div>
+                            <div style="text-align: center; margin: 20px 0;">
+                                <h2 style="font-size: 20px; color: #333;">🔐 Set Emoji Binding Code</h2>
+                                <p style="color: #666; margin-top: 10px; font-size: 14px;">Create a fun emoji code for your child</p>
+                            </div>
+                            <div style="display: flex; justify-content: center; gap: 20px; margin: 30px 0; font-size: 14px;">
+                                <span style="color: #666;">🔤 Text Mode</span>
+                                <span style="color: #666;">|</span>
+                                <span style="color: #ec4899; font-weight: 600; border-bottom: 2px solid #ec4899; padding-bottom: 5px;">😊 Emoji Mode</span>
+                            </div>
+                            <div class="code-input">
+                                <div class="code-digit" style="display: flex; align-items: center; justify-content: center; font-size: 24px; border-color: #3b82f6;">🐶</div>
+                                <div class="code-digit" style="display: flex; align-items: center; justify-content: center; font-size: 24px; border-color: #3b82f6;">🌟</div>
+                                <div class="code-digit" style="display: flex; align-items: center; justify-content: center; font-size: 24px; border-color: #3b82f6;">🎈</div>
+                                <div class="code-digit" style="display: flex; align-items: center; justify-content: center; font-size: 24px; border-color: #3b82f6;">🍎</div>
+                                <div class="code-digit" style="display: flex; align-items: center; justify-content: center; font-size: 24px; border-color: #3b82f6;">🚀</div>
+                                <div class="code-digit" style="display: flex; align-items: center; justify-content: center; font-size: 24px; border-color: #3b82f6;">🌈</div>
+                            </div>
+                            <div style="margin: 30px 0;">
+                                <h3 style="color: #333; margin-bottom: 15px; text-align: center;">Choose emojis for your child:</h3>
+                                <div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin: 20px 0;">
+                                    <div style="padding: 12px; border: 2px solid #3b82f6; border-radius: 8px; text-align: center; font-size: 24px; cursor: pointer; transition: all 0.3s ease; background: #f0f9ff;" onclick="this.style.borderColor='#1d4ed8'; this.style.background='#dbeafe';">🐶</div>
+                                    <div style="padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; text-align: center; font-size: 24px; cursor: pointer; transition: all 0.3s ease;" onclick="this.style.borderColor='#3b82f6'; this.style.background='#f0f9ff';">🐱</div>
+                                    <div style="padding: 12px; border: 2px solid #3b82f6; border-radius: 8px; text-align: center; font-size: 24px; cursor: pointer; transition: all 0.3s ease; background: #f0f9ff;" onclick="this.style.borderColor='#1d4ed8'; this.style.background='#dbeafe';">🌟</div>
+                                    <div style="padding: 12px; border: 2px solid #3b82f6; border-radius: 8px; text-align: center; font-size: 24px; cursor: pointer; transition: all 0.3s ease; background: #f0f9ff;" onclick="this.style.borderColor='#1d4ed8'; this.style.background='#dbeafe';">🎈</div>
+                                    <div style="padding: 12px; border: 2px solid #3b82f6; border-radius: 8px; text-align: center; font-size: 24px; cursor: pointer; transition: all 0.3s ease; background: #f0f9ff;" onclick="this.style.borderColor='#1d4ed8'; this.style.background='#dbeafe';">🍎</div>
+                                    <div style="padding: 12px; border: 2px solid #3b82f6; border-radius: 8px; text-align: center; font-size: 24px; cursor: pointer; transition: all 0.3s ease; background: #f0f9ff;" onclick="this.style.borderColor='#1d4ed8'; this.style.background='#dbeafe';">🚀</div>
+                                    <div style="padding: 12px; border: 2px solid #3b82f6; border-radius: 8px; text-align: center; font-size: 24px; cursor: pointer; transition: all 0.3s ease; background: #f0f9ff;" onclick="this.style.borderColor='#1d4ed8'; this.style.background='#dbeafe';">🌈</div>
+                                    <div style="padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; text-align: center; font-size: 24px; cursor: pointer; transition: all 0.3s ease;" onclick="this.style.borderColor='#3b82f6'; this.style.background='#f0f9ff';">🎮</div>
+                                    <div style="padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; text-align: center; font-size: 24px; cursor: pointer; transition: all 0.3s ease;" onclick="this.style.borderColor='#3b82f6'; this.style.background='#f0f9ff';">🎯</div>
+                                    <div style="padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; text-align: center; font-size: 24px; cursor: pointer; transition: all 0.3s ease;" onclick="this.style.borderColor='#3b82f6'; this.style.background='#f0f9ff';">⭐</div>
+                                    <div style="padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; text-align: center; font-size: 24px; cursor: pointer; transition: all 0.3s ease;" onclick="this.style.borderColor='#3b82f6'; this.style.background='#f0f9ff';">🏆</div>
+                                    <div style="padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; text-align: center; font-size: 24px; cursor: pointer; transition: all 0.3s ease;" onclick="this.style.borderColor='#3b82f6'; this.style.background='#f0f9ff';">🎊</div>
+                                </div>
+                            </div>
+                            <div style="background: #fef3c7; border-radius: 8px; padding: 15px; margin: 20px 0; text-align: center;">
+                                <p style="color: #92400e; font-weight: 600; margin-bottom: 5px;">💡 Remember this emoji code!</p>
+                                <p style="color: #92400e; font-size: 14px;">Your child will use these emojis to login</p>
+                            </div>
+                            <button class="btn-secondary">
+                                ✅ Complete Registration
+                            </button>
+                            <div style="text-align: center; margin-top: 20px; font-size: 20px;">
+                                🎉 Almost done! 🎉
+                            </div>
+                        </div>
+                    </div>
+                    <div class="page-label">9. Set Binding Code (Emoji)</div>
+                </div>
+
+
+                <!-- 8. Child Home -->
+                <div class="phone-mockup">
+                    <div class="phone-screen" style="background: linear-gradient(135deg, #fef7ff 0%, #f0f9ff 50%, #ecfdf5 100%);">
+                        <div class="status-bar">
+                            <span>9:41</span>
+                            <span>🔋 100%</span>
+                        </div>
+                        <div class="page-content">
+                            <!-- 欢迎区域 -->
+                            <div style="background: linear-gradient(135deg, #ec4899, #a855f7); border-radius: 20px; padding: 20px; margin-bottom: 20px; color: white; position: relative; overflow: hidden;">
+                                <div style="position: absolute; top: -10px; right: -10px; font-size: 60px; opacity: 0.2;">🎈</div>
+                                <div style="position: absolute; bottom: -15px; left: -15px; font-size: 40px; opacity: 0.2;">⭐</div>
+                                <div style="display: flex; align-items: center; justify-content: space-between;">
+                                    <div>
+                                        <h1 style="font-size: 22px; margin-bottom: 5px; animation: float 3s ease-in-out infinite;">👋 Hi, Emma!</h1>
+                                        <p style="opacity: 0.9; font-size: 14px;">Ready for today's adventure?</p>
+                                    </div>
+                                    <div style="font-size: 48px; animation: pulse 2s ease-in-out infinite;">🌟</div>
+                                </div>
+                            </div>
+
+                            <!-- 积分和徽章 -->
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px;">
+                                <div style="background: linear-gradient(135deg, #fbbf24, #f59e0b); border-radius: 16px; padding: 16px; color: white; text-align: center; position: relative; overflow: hidden;">
+                                    <div style="position: absolute; top: -5px; right: -5px; font-size: 30px; opacity: 0.3;">🏆</div>
+                                    <div style="font-size: 24px; font-weight: bold; margin-bottom: 4px;">1,250</div>
+                                    <div style="font-size: 12px; opacity: 0.9;">Points</div>
+                                </div>
+                                <div style="background: linear-gradient(135deg, #10b981, #059669); border-radius: 16px; padding: 16px; color: white; text-align: center; position: relative; overflow: hidden;">
+                                    <div style="position: absolute; top: -5px; right: -5px; font-size: 30px; opacity: 0.3;">🏅</div>
+                                    <div style="font-size: 24px; font-weight: bold; margin-bottom: 4px;">12</div>
+                                    <div style="font-size: 12px; opacity: 0.9;">Badges</div>
+                                </div>
+                            </div>
+
+                            <!-- 每日任务 -->
+                            <div style="background: white; border-radius: 16px; padding: 16px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border: 2px solid #fbbf24;">
+                                <div style="display: flex; align-items: center; margin-bottom: 12px;">
+                                    <span style="font-size: 20px; margin-right: 8px;">🎯</span>
+                                    <h3 style="color: #333; font-size: 16px; margin: 0;">Daily Challenge</h3>
+                                    <div style="margin-left: auto; background: #fef3c7; color: #92400e; padding: 4px 8px; border-radius: 12px; font-size: 10px; font-weight: 600;">NEW!</div>
+                                </div>
+                                <div style="background: linear-gradient(90deg, #fbbf24, #f59e0b); height: 6px; border-radius: 3px; margin-bottom: 8px;">
+                                    <div style="background: #ffffff; height: 100%; width: 60%; border-radius: 3px; box-shadow: 0 0 10px rgba(251, 191, 36, 0.5);"></div>
+                                </div>
+                                <p style="color: #666; font-size: 12px; margin: 0;">Complete 3 safety missions today! 2/3 done 🚀</p>
+                            </div>
+
+                            <!-- 推荐游戏 -->
+                            <div style="margin-bottom: 20px;">
+                                <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                                    <h3 style="color: #333; margin: 0; flex: 1;">🎮 Fun Adventures</h3>
+                                    <span style="color: #ec4899; font-size: 12px; font-weight: 600;">See All ></span>
+                                </div>
+                            </div>
+
+                            <!-- 游戏卡片 -->
+                            <div class="scenario-card" style="background: linear-gradient(135deg, #fee2e2, #fecaca); border: 2px solid #f87171; position: relative; overflow: hidden;">
+                                <div style="position: absolute; top: -10px; right: -10px; font-size: 40px; opacity: 0.3;">🚫</div>
+                                <div class="scenario-header">
+                                    <span class="scenario-icon" style="font-size: 28px;">🚫</span>
+                                    <div>
+                                        <div class="scenario-title" style="color: #dc2626;">Stranger Danger</div>
+                                        <div style="font-size: 11px; color: #991b1b; margin-top: 2px;">🔥 Popular Today!</div>
+                                    </div>
+                                    <span class="scenario-rating">⭐⭐⭐⭐⭐</span>
+                                </div>
+                                <div class="scenario-desc" style="color: #7f1d1d;">Learn to stay safe from strangers online</div>
+                                <div class="scenario-meta" style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span style="color: #991b1b;">🕐 15 min</span>
+                                    <div style="background: #dc2626; color: white; padding: 4px 12px; border-radius: 12px; font-size: 11px; font-weight: 600;">PLAY NOW</div>
+                                </div>
+                            </div>
+
+                            <div class="scenario-card" style="background: linear-gradient(135deg, #ddd6fe, #c4b5fd); border: 2px solid #8b5cf6; position: relative; overflow: hidden; margin-top: 12px;">
+                                <div style="position: absolute; top: -10px; right: -10px; font-size: 40px; opacity: 0.3;">🔒</div>
+                                <div class="scenario-header">
+                                    <span class="scenario-icon" style="font-size: 28px;">🔒</span>
+                                    <div>
+                                        <div class="scenario-title" style="color: #7c3aed;">Password Power</div>
+                                        <div style="font-size: 11px; color: #5b21b6; margin-top: 2px;">💪 Build Strong Passwords!</div>
+                                    </div>
+                                    <span class="scenario-rating">⭐⭐⭐⭐⚪</span>
+                                </div>
+                                <div class="scenario-desc" style="color: #581c87;">Create super strong passwords like a hero</div>
+                                <div class="scenario-meta" style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span style="color: #5b21b6;">🕐 10 min</span>
+                                    <div style="background: #7c3aed; color: white; padding: 4px 12px; border-radius: 12px; font-size: 11px; font-weight: 600;">CONTINUE</div>
+                                </div>
+                            </div>
+
+                            <!-- 快速访问 -->
+                            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 20px;">
+                                <div style="background: white; border-radius: 12px; padding: 12px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                                    <div style="font-size: 24px; margin-bottom: 4px;">🎯</div>
+                                    <div style="font-size: 10px; color: #666;">Missions</div>
+                                </div>
+                                <div style="background: white; border-radius: 12px; padding: 12px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                                    <div style="font-size: 24px; margin-bottom: 4px;">🏆</div>
+                                    <div style="font-size: 10px; color: #666;">Rewards</div>
+                                </div>
+                                <div style="background: white; border-radius: 12px; padding: 12px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                                    <div style="font-size: 24px; margin-bottom: 4px;">👥</div>
+                                    <div style="font-size: 10px; color: #666;">Friends</div>
+                                </div>
+                                <div style="background: white; border-radius: 12px; padding: 12px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                                    <div style="font-size: 24px; margin-bottom: 4px;">📚</div>
+                                    <div style="font-size: 10px; color: #666;">Learn</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bottom-nav">
+                            <div class="nav-item active">
+                                <div class="nav-icon">🏠</div>
+                                <div>Home</div>
+                            </div>
+                            <div class="nav-item">
+                                <div class="nav-icon">🎮</div>
+                                <div>Games</div>
+                            </div>
+                            <div class="nav-item">
+                                <div class="nav-icon">🏅</div>
+                                <div>Badge</div>
+                            </div>
+                            <div class="nav-item">
+                                <div class="nav-icon">👤</div>
+                                <div>Me</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="page-label">10. Child Home</div>
+                </div>
+
+                <!-- 11. Scenarios -->
+                <div class="phone-mockup">
+                    <div class="phone-screen" style="background: linear-gradient(135deg, #f0f9ff 0%, #ecfdf5 50%, #fef7ff 100%);">
+                        <div class="status-bar">
+                            <span>9:41</span>
+                            <span>🔋 100%</span>
+                        </div>
+                        <div class="page-content">
+                            <div class="page-title">
+                                <span class="back-btn">←</span> All Adventures 🎮
+                            </div>
+                            
+                            <!-- 搜索栏 -->
+                            <div style="position: relative; margin-bottom: 20px;">
+                                <input type="text" class="search-bar" placeholder="🔍 Search adventures..." style="background: white; border: 2px solid #e5e7eb; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                                <div style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: #ec4899; font-size: 18px;">🎯</div>
+                            </div>
+
+                            <!-- 分类标签 -->
+                            <div style="display: flex; gap: 8px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 5px;">
+                                <div style="background: linear-gradient(135deg, #ec4899, #a855f7); color: white; padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; white-space: nowrap;">🔥 Popular</div>
+                                <div style="background: white; color: #666; padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; white-space: nowrap; border: 1px solid #e5e7eb;">👶 Beginner</div>
+                                <div style="background: white; color: #666; padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; white-space: nowrap; border: 1px solid #e5e7eb;">🎯 Advanced</div>
+                                <div style="background: white; color: #666; padding: 8px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; white-space: nowrap; border: 1px solid #e5e7eb;">⚡ Quick</div>
+                            </div>
+
+                            <!-- 游戏卡片 -->
+                            <div class="scenario-card" style="background: linear-gradient(135deg, #fee2e2, #fecaca); border: 2px solid #f87171; position: relative; overflow: hidden;">
+                                <div style="position: absolute; top: 5px; right: 5px; background: #dc2626; color: white; padding: 2px 6px; border-radius: 8px; font-size: 9px; font-weight: 600;">HOT</div>
+                                <div style="position: absolute; bottom: -10px; right: -10px; font-size: 50px; opacity: 0.2;">🚫</div>
+                                <div class="scenario-header">
+                                    <span class="scenario-icon" style="font-size: 28px;">🚫</span>
+                                    <div style="flex: 1;">
+                                        <div class="scenario-title" style="color: #dc2626;">Stranger Danger</div>
+                                        <div style="font-size: 11px; color: #991b1b; margin-top: 2px;">🎮 Interactive Story</div>
+                                    </div>
+                                    <span class="scenario-rating">⭐⭐⭐⭐⭐</span>
+                                </div>
+                                <div class="scenario-desc" style="color: #7f1d1d;">What to do when strangers approach you online</div>
+                                <div class="scenario-meta" style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div>
+                                        <span style="color: #991b1b;">🕐 15 min</span>
+                                        <span style="color: #991b1b; margin-left: 10px;">👥 Beginner</span>
+                                    </div>
+                                    <div style="background: #dc2626; color: white; padding: 4px 12px; border-radius: 12px; font-size: 11px; font-weight: 600;">PLAY</div>
+                                </div>
+                            </div>
+
+                            <div class="scenario-card" style="background: linear-gradient(135deg, #ddd6fe, #c4b5fd); border: 2px solid #8b5cf6; position: relative; overflow: hidden; margin-top: 12px;">
+                                <div style="position: absolute; top: 5px; right: 5px; background: #7c3aed; color: white; padding: 2px 6px; border-radius: 8px; font-size: 9px; font-weight: 600;">75%</div>
+                                <div style="position: absolute; bottom: -10px; right: -10px; font-size: 50px; opacity: 0.2;">🔒</div>
+                                <div class="scenario-header">
+                                    <span class="scenario-icon" style="font-size: 28px;">🔒</span>
+                                    <div style="flex: 1;">
+                                        <div class="scenario-title" style="color: #7c3aed;">Password Power</div>
+                                        <div style="font-size: 11px; color: #5b21b6; margin-top: 2px;">🧩 Puzzle Game</div>
+                                    </div>
+                                    <span class="scenario-rating">⭐⭐⭐⭐⚪</span>
+                                </div>
+                                <div class="scenario-desc" style="color: #581c87;">Create and remember super strong passwords</div>
+                                <div class="scenario-meta" style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div>
+                                        <span style="color: #5b21b6;">🕐 10 min</span>
+                                        <span style="color: #5b21b6; margin-left: 10px;">👥 Beginner</span>
+                                    </div>
+                                    <div style="background: #7c3aed; color: white; padding: 4px 12px; border-radius: 12px; font-size: 11px; font-weight: 600;">CONTINUE</div>
+                                </div>
+                            </div>
+
+                            <div class="scenario-card" style="background: linear-gradient(135deg, #dbeafe, #bfdbfe); border: 2px solid #3b82f6; position: relative; overflow: hidden; margin-top: 12px;">
+                                <div style="position: absolute; top: 5px; right: 5px; background: #f59e0b; color: white; padding: 2px 6px; border-radius: 8px; font-size: 9px; font-weight: 600;">NEW</div>
+                                <div style="position: absolute; bottom: -10px; right: -10px; font-size: 50px; opacity: 0.2;">📱</div>
+                                <div class="scenario-header">
+                                    <span class="scenario-icon" style="font-size: 28px;">📱</span>
+                                    <div style="flex: 1;">
+                                        <div class="scenario-title" style="color: #1d4ed8;">Social Media Safety</div>
+                                        <div style="font-size: 11px; color: #1e40af; margin-top: 2px;">🎭 Role Playing</div>
+                                    </div>
+                                    <span class="scenario-rating">⭐⭐⭐⚪⚪</span>
+                                </div>
+                                <div class="scenario-desc" style="color: #1e3a8a;">Share safely and wisely on social platforms</div>
+                                <div class="scenario-meta" style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div>
+                                        <span style="color: #1e40af;">🕐 20 min</span>
+                                        <span style="color: #1e40af; margin-left: 10px;">👥 Advanced</span>
+                                    </div>
+                                    <div style="background: #1d4ed8; color: white; padding: 4px 12px; border-radius: 12px; font-size: 11px; font-weight: 600;">START</div>
+                                </div>
+                            </div>
+
+                            <div class="scenario-card" style="background: linear-gradient(135deg, #d1fae5, #a7f3d0); border: 2px solid #10b981; position: relative; overflow: hidden; margin-top: 12px;">
+                                <div style="position: absolute; top: 5px; right: 5px; background: #10b981; color: white; padding: 2px 6px; border-radius: 8px; font-size: 9px; font-weight: 600;">⚡ 5MIN</div>
+                                <div style="position: absolute; bottom: -10px; right: -10px; font-size: 50px; opacity: 0.2;">🛡️</div>
+                                <div class="scenario-header">
+                                    <span class="scenario-icon" style="font-size: 28px;">🛡️</span>
+                                    <div style="flex: 1;">
+                                        <div class="scenario-title" style="color: #047857;">Cyber Shield</div>
+                                        <div style="font-size: 11px; color: #065f46; margin-top: 2px;">⚡ Quick Quiz</div>
+                                    </div>
+                                    <span class="scenario-rating">⭐⭐⭐⭐⭐</span>
+                                </div>
+                                <div class="scenario-desc" style="color: #064e3b;">Protect yourself from online threats</div>
+                                <div class="scenario-meta" style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div>
+                                        <span style="color: #065f46;">🕐 5 min</span>
+                                        <span style="color: #065f46; margin-left: 10px;">👥 All Levels</span>
+                                    </div>
+                                    <div style="background: #047857; color: white; padding: 4px 12px; border-radius: 12px; font-size: 11px; font-weight: 600;">QUICK PLAY</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bottom-nav">
+                            <div class="nav-item">
+                                <div class="nav-icon">🏠</div>
+                                <div>Home</div>
+                            </div>
+                            <div class="nav-item active">
+                                <div class="nav-icon">🎮</div>
+                                <div>Games</div>
+                            </div>
+                            <div class="nav-item">
+                                <div class="nav-icon">🏅</div>
+                                <div>Badge</div>
+                            </div>
+                            <div class="nav-item">
+                                <div class="nav-icon">👤</div>
+                                <div>Me</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="page-label">11. Scenarios</div>
+                </div>
+
+                <!-- 12. Scenario Play -->
+                <div class="phone-mockup">
+                    <div class="phone-screen" style="background: linear-gradient(135deg, #fee2e2 0%, #fecaca 50%, #fed7d7 100%);">
+                        <div class="status-bar">
+                            <span>9:41</span>
+                            <span>🔋 100%</span>
+                        </div>
+                        <div class="page-content">
+                            <div class="page-title">
+                                <span class="back-btn">←</span> Stranger Danger 🚫
+                            </div>
+                            
+                            <!-- 游戏进度 -->
+                            <div style="background: white; border-radius: 16px; padding: 16px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <span style="font-size: 16px;">🎯</span>
+                                        <span style="font-size: 14px; color: #333; font-weight: 600;">Mission Progress</span>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <span style="font-size: 14px; font-weight: 600; color: #dc2626;">Question 4/5</span>
+                                        <span style="font-size: 14px; font-weight: 600; color: #dc2626;">80%</span>
+                                    </div>
+                                </div>
+                                <div class="progress-bar" style="height: 10px; background: #fee2e2;">
+                                    <div class="progress-fill" style="width: 80%; background: linear-gradient(90deg, #dc2626, #f87171);"></div>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; margin-top: 8px;">
+                                    <span style="font-size: 12px; color: #666;">🏆 250 points earned</span>
+                                    <span style="font-size: 12px; color: #dc2626;">⭐ Almost there!</span>
+                                </div>
+                            </div>
+
+                            <!-- 真实聊天界面模拟 -->
+                            <div style="background: white; border-radius: 20px; padding: 16px; margin-bottom: 20px; box-shadow: 0 8px 25px rgba(0,0,0,0.1); border: 3px solid #dc2626;">
+                                <!-- 聊天应用头部 -->
+                                <div style="display: flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid #e5e7eb; margin-bottom: 16px;">
+                                    <div style="width: 40px; height: 40px; background: #6b7280; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 16px;">?</div>
+                                    <div>
+                                        <div style="font-weight: 600; color: #333; font-size: 14px;">Unknown User</div>
+                                        <div style="color: #10b981; font-size: 12px;">● Online now</div>
+                                    </div>
+                                    <div style="margin-left: auto; background: #dc2626; color: white; padding: 4px 8px; border-radius: 12px; font-size: 10px; font-weight: 600;">⚠️ STRANGER</div>
+                                </div>
+                                
+                                <!-- 聊天消息 -->
+                                <div style="margin-bottom: 16px; max-height: 200px; overflow-y: auto;">
+                                    <!-- 陌生人消息 -->
+                                    <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+                                        <div style="width: 32px; height: 32px; background: #6b7280; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 12px; flex-shrink: 0;">?</div>
+                                        <div style="background: #f3f4f6; border-radius: 12px; padding: 10px; max-width: 70%; font-size: 13px; color: #374151;">
+                                            Hi! I saw your photos online. You seem really cool! 😊
+                                        </div>
+                                    </div>
+                                    
+                                    <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+                                        <div style="width: 32px; height: 32px; background: #6b7280; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 12px; flex-shrink: 0;">?</div>
+                                        <div style="background: #f3f4f6; border-radius: 12px; padding: 10px; max-width: 70%; font-size: 13px; color: #374151;">
+                                            I live near your school. Want to meet up after class today? 🏫
+                                        </div>
+                                    </div>
+
+                                    <!-- 最新消息 - 闪烁提示 -->
+                                    <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+                                        <div style="width: 32px; height: 32px; background: #dc2626; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 12px; flex-shrink: 0; animation: pulse 2s ease-in-out infinite;">!</div>
+                                        <div style="background: #fef2f2; border: 2px solid #dc2626; border-radius: 12px; padding: 10px; max-width: 70%; font-size: 13px; color: #dc2626; font-weight: 500;">
+                                            I can pick you up in my car. Don't tell your parents, it'll be our secret! 🚗
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 危险提示 -->
+                                <div style="background: linear-gradient(135deg, #fef2f2, #fee2e2); border-radius: 12px; padding: 12px; margin-bottom: 16px; border-left: 4px solid #dc2626;">
+                                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                                        <span style="font-size: 16px;">🚨</span>
+                                        <span style="font-size: 14px; font-weight: 600; color: #dc2626;">Safety Alert!</span>
+                                    </div>
+                                    <div style="font-size: 12px; color: #dc2626;">
+                                        This person is asking you to meet in person and keep it secret from parents. This is dangerous!
+                                    </div>
+                                </div>
+
+                                <!-- 输入提示 -->
+                                <div style="background: #f9fafb; border-radius: 12px; padding: 12px; border: 1px solid #e5e7eb;">
+                                    <div style="font-size: 12px; color: #6b7280; margin-bottom: 8px;">How should you respond?</div>
+                                    <div style="background: white; border-radius: 8px; padding: 8px; border: 1px solid #d1d5db; font-size: 13px; color: #9ca3af;">
+                                        Type your response here...
+                                    </div>
+                                </div>
+
+                                <!-- 真实场景说明 -->
+                                <div style="background: #f0f9ff; border-radius: 8px; padding: 12px; margin-top: 12px; border-left: 4px solid #0ea5e9;">
+                                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                                        <span style="font-size: 16px;">🎯</span>
+                                        <span style="font-size: 14px; font-weight: 600; color: #0369a1;">Real-World Training:</span>
+                                    </div>
+                                    <div style="font-size: 12px; color: #0c4a6e; line-height: 1.4;">
+                                        This is exactly how strangers approach kids on real chat apps, games, and social media. Practice staying safe in this controlled environment!
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 真实回应选项 -->
+                            <div style="margin-bottom: 20px;">
+                                <h3 style="color: #333; margin-bottom: 15px; text-align: center;">🤔 What should you do?</h3>
+                                <div class="answer-option" style="margin-bottom: 12px; border: 2px solid #fee2e2; background: white; border-radius: 12px; position: relative;">
+                                    <span style="color: #dc2626; font-weight: 600; margin-right: 8px;">A)</span>
+                                    💬 Reply: "Sure! Where should we meet?"
+                                </div>
+                                <div class="answer-option" style="margin-bottom: 12px; border: 3px solid #10b981; background: linear-gradient(135deg, #f0fdf4, #dcfce7); border-radius: 12px; position: relative;">
+                                    <span style="color: #10b981; font-weight: 600; margin-right: 8px;">B)</span>
+                                    🚫 Block this person and tell a parent immediately
+                                    <div style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: #10b981; font-size: 18px;">✓</div>
+                                </div>
+                                <div class="answer-option" style="margin-bottom: 12px; border: 2px solid #fee2e2; background: white; border-radius: 12px;">
+                                    <span style="color: #dc2626; font-weight: 600; margin-right: 8px;">C)</span>
+                                    💬 Reply: "Let me ask my parents first"
+                                </div>
+                                <div class="answer-option" style="margin-bottom: 12px; border: 2px solid #fef3c7; background: #fffbeb; border-radius: 12px;">
+                                    <span style="color: #f59e0b; font-weight: 600; margin-right: 8px;">D)</span>
+                                    📱 Take a screenshot and show an adult
+                                </div>
+                            </div>
+
+                            <!-- 底部信息 -->
+                            <div style="background: white; border-radius: 12px; padding: 12px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    <div style="background: #fef3c7; color: #92400e; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600;">⏰ 00:45</div>
+                                    <div style="color: #3b82f6; cursor: pointer; font-size: 12px; font-weight: 600;">💡 Hint Available</div>
+                                </div>
+                                <button style="background: linear-gradient(135deg, #10b981, #059669); color: white; border: none; padding: 8px 16px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;">
+                                    Next Question →
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="page-label">12. Scenario Play</div>
+                </div>
+
+                <!-- 13. Scenario Result -->
+                <div class="phone-mockup">
+                    <div class="phone-screen" style="background: linear-gradient(135deg, #fef3c7 0%, #fde68a 50%, #fbbf24 100%);">
+                        <div class="status-bar">
+                            <span>9:41</span>
+                            <span>🔋 100%</span>
+                        </div>
+                        <div class="page-content">
+                            <!-- 庆祝动画区域 -->
+                            <div style="text-align: center; margin: 20px 0; position: relative;">
+                                <div style="position: absolute; top: -20px; left: 20%; font-size: 30px; animation: float 2s ease-in-out infinite; animation-delay: 0s;">🎊</div>
+                                <div style="position: absolute; top: -10px; right: 20%; font-size: 25px; animation: float 2s ease-in-out infinite; animation-delay: 0.5s;">🎈</div>
+                                <div style="position: absolute; top: 10px; left: 10%; font-size: 20px; animation: float 2s ease-in-out infinite; animation-delay: 1s;">✨</div>
+                                <div style="position: absolute; top: 5px; right: 10%; font-size: 20px; animation: float 2s ease-in-out infinite; animation-delay: 1.5s;">🌟</div>
+                                <h1 style="font-size: 26px; color: #92400e; font-weight: 800; text-shadow: 0 2px 4px rgba(0,0,0,0.1); animation: pulse 2s ease-in-out infinite;">
+                                    🎉 MISSION COMPLETE! 🎉
+                                </h1>
+                            </div>
+
+                            <!-- 星级评分 -->
+                            <div style="text-align: center; margin: 30px 0;">
+                                <div class="result-stars" style="font-size: 40px; margin-bottom: 10px;">
+                                    ⭐ ⭐ ⭐ ⭐ ⭐
+                                </div>
+                                <div style="background: white; color: #92400e; padding: 8px 20px; border-radius: 25px; font-size: 16px; font-weight: 700; display: inline-block; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                                    PERFECT SCORE!
+                                </div>
+                            </div>
+
+                            <!-- 奖励卡片 -->
+                            <div style="background: white; border-radius: 20px; padding: 20px; margin: 20px 0; box-shadow: 0 8px 25px rgba(0,0,0,0.1); border: 3px solid #fbbf24; position: relative; overflow: hidden;">
+                                <div style="position: absolute; top: -15px; right: -15px; font-size: 60px; opacity: 0.1; color: #fbbf24;">🏆</div>
+                                <h3 style="color: #92400e; margin-bottom: 20px; text-align: center; font-size: 18px; font-weight: 700;">🏆 AMAZING REWARDS!</h3>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                                    <div style="background: linear-gradient(135deg, #dc2626, #f87171); color: white; padding: 12px; border-radius: 12px; text-align: center;">
+                                        <div style="font-size: 24px; margin-bottom: 5px;">🏅</div>
+                                        <div style="font-size: 11px; font-weight: 600;">Safety Hero Badge</div>
+                                    </div>
+                                    <div style="background: linear-gradient(135deg, #7c3aed, #a855f7); color: white; padding: 12px; border-radius: 12px; text-align: center;">
+                                        <div style="font-size: 24px; margin-bottom: 5px;">💎</div>
+                                        <div style="font-size: 11px; font-weight: 600;">250 Points</div>
+                                    </div>
+                                </div>
+                                <div style="background: linear-gradient(135deg, #10b981, #059669); color: white; padding: 12px; border-radius: 12px; text-align: center; margin-top: 15px;">
+                                    <div style="font-size: 24px; margin-bottom: 5px;">🎯</div>
+                                    <div style="font-size: 12px; font-weight: 600;">Stranger Danger Master Title</div>
+                                </div>
+                            </div>
+
+                            <!-- 学习要点 -->
+                            <div style="background: white; border-radius: 16px; padding: 16px; margin: 20px 0; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-left: 4px solid #3b82f6;">
+                                <h4 style="color: #1e40af; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                                    <span>💡</span> What You Learned:
+                                </h4>
+                                <div style="space-y: 8px;">
+                                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                                        <span style="color: #10b981; font-size: 14px;">✓</span>
+                                        <span style="color: #374151; font-size: 13px;">Never meet strangers alone</span>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                                        <span style="color: #10b981; font-size: 14px;">✓</span>
+                                        <span style="color: #374151; font-size: 13px;">Always tell a trusted adult</span>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <span style="color: #10b981; font-size: 14px;">✓</span>
+                                        <span style="color: #374151; font-size: 13px;">Trust your instincts</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 下一步行动 -->
+                            <div style="margin-top: 20px;">
+                                <button class="btn-primary" style="background: linear-gradient(135deg, #10b981, #059669); margin-bottom: 10px;">
+                                    🚀 Next Adventure
+                                </button>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                                    <button style="background: white; color: #666; border: 2px solid #e5e7eb; padding: 12px; border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer;">
+                                        🎮 Play Again
+                                    </button>
+                                    <button style="background: white; color: #666; border: 2px solid #e5e7eb; padding: 12px; border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer;">
+                                        🏠 Home
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="page-label">13. Scenario Result</div>
+                </div>
+
+                <!-- 14. Password Power Game -->
+                <div class="phone-mockup">
+                    <div class="phone-screen" style="background: linear-gradient(135deg, #ddd6fe 0%, #c4b5fd 50%, #a78bfa 100%);">
+                        <div class="status-bar">
+                            <span>9:41</span>
+                            <span>🔋 100%</span>
+                        </div>
+                        <div class="page-content">
+                            <div class="page-title">
+                                <span class="back-btn">←</span> Password Power 🔒
+                            </div>
+                            
+                            <!-- 游戏进度 -->
+                            <div style="background: white; border-radius: 16px; padding: 16px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <span style="font-size: 16px;">🧩</span>
+                                        <span style="font-size: 14px; color: #333; font-weight: 600;">Password Builder</span>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <span style="font-size: 14px; font-weight: 600; color: #7c3aed;">Level 3/5</span>
+                                        <span style="font-size: 14px; font-weight: 600; color: #7c3aed;">60%</span>
+                                    </div>
+                                </div>
+                                <div class="progress-bar" style="height: 10px; background: #ddd6fe;">
+                                    <div class="progress-fill" style="width: 60%; background: linear-gradient(90deg, #7c3aed, #a855f7);"></div>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; margin-top: 8px;">
+                                    <span style="font-size: 12px; color: #666;">🏆 180 points earned</span>
+                                    <span style="font-size: 12px; color: #7c3aed;">💪 Getting stronger!</span>
+                                </div>
+                            </div>
+
+                            <!-- 真实登录界面模拟 -->
+                            <div style="background: white; border-radius: 20px; padding: 20px; margin-bottom: 20px; box-shadow: 0 8px 25px rgba(0,0,0,0.1); border: 3px solid #7c3aed;">
+                                <!-- 应用头部 -->
+                                <div style="text-align: center; margin-bottom: 20px;">
+                                    <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #7c3aed, #a855f7); border-radius: 15px; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; color: white; font-size: 24px;">🎮</div>
+                                    <h3 style="color: #333; margin: 0 0 5px; font-size: 18px;">KidsGame App</h3>
+                                    <p style="color: #666; font-size: 12px; margin: 0;">Create your account</p>
+                                </div>
+
+                                <!-- 真实表单界面 -->
+                                <div style="margin-bottom: 20px;">
+                                    <div style="margin-bottom: 16px;">
+                                        <label style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; color: #374151;">Username</label>
+                                        <input type="text" value="Emma_Cool_Kid" style="width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 14px; background: #f9fafb;" readonly>
+                                    </div>
+                                    
+                                    <div style="margin-bottom: 16px;">
+                                        <label style="display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; color: #374151;">Create Password</label>
+                                        <div style="position: relative;">
+                                            <input type="password" value="MyDog123!" style="width: 100%; padding: 12px; border: 2px solid #7c3aed; border-radius: 8px; font-size: 14px; background: white; font-family: monospace; letter-spacing: 1px;">
+                                            <div style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 4px; background: #10b981; color: white; padding: 4px 8px; border-radius: 6px; font-size: 10px; font-weight: 600;">
+                                                💪 STRONG
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- 密码强度指示器 -->
+                                    <div style="margin-bottom: 16px;">
+                                        <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+                                            <span style="font-size: 12px; color: #6b7280;">Password Strength</span>
+                                            <span style="font-size: 12px; color: #10b981; font-weight: 600;">Strong</span>
+                                        </div>
+                                        <div style="background: #e5e7eb; height: 6px; border-radius: 3px; overflow: hidden;">
+                                            <div style="background: linear-gradient(90deg, #f59e0b, #10b981); height: 100%; width: 85%; border-radius: 3px; transition: width 0.3s ease;"></div>
+                                        </div>
+                                    </div>
+
+                                    <!-- 密码要求检查 -->
+                                    <div style="background: #f0f9ff; border-radius: 8px; padding: 12px; margin-bottom: 16px;">
+                                        <div style="font-size: 12px; font-weight: 600; color: #1e40af; margin-bottom: 8px;">Password Requirements:</div>
+                                        <div style="space-y: 4px;">
+                                            <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
+                                                <span style="color: #10b981; font-size: 12px;">✓</span>
+                                                <span style="font-size: 11px; color: #047857;">At least 8 characters</span>
+                                            </div>
+                                            <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
+                                                <span style="color: #10b981; font-size: 12px;">✓</span>
+                                                <span style="font-size: 11px; color: #047857;">Contains letters and numbers</span>
+                                            </div>
+                                            <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
+                                                <span style="color: #10b981; font-size: 12px;">✓</span>
+                                                <span style="font-size: 11px; color: #047857;">Contains special characters (!@#$)</span>
+                                            </div>
+                                            <div style="display: flex; align-items: center; gap: 6px;">
+                                                <span style="color: #f59e0b; font-size: 12px;">!</span>
+                                                <span style="font-size: 11px; color: #d97706;">Mix of uppercase and lowercase</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 实际场景提示 -->
+                                <div style="background: #fef7ff; border-radius: 8px; padding: 12px; margin-bottom: 16px; border-left: 4px solid #a855f7;">
+                                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                                        <span style="font-size: 16px;">🎯</span>
+                                        <span style="font-size: 14px; font-weight: 600; color: #7c3aed;">Real-World Training:</span>
+                                    </div>
+                                    <div style="font-size: 12px; color: #581c87; line-height: 1.4;">
+                                        This is exactly what creating an account looks like in real apps like games, social media, and websites. Practice making strong passwords in this safe environment!
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 密码成分选择 -->
+                            <div style="margin-bottom: 20px;">
+                                <h3 style="color: #333; margin-bottom: 15px; text-align: center;">🧪 Password Ingredients:</h3>
+                                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
+                                    <div style="background: white; border: 2px solid #10b981; border-radius: 12px; padding: 12px; text-align: center; cursor: pointer;">
+                                        <div style="font-size: 20px; margin-bottom: 4px;">🔤</div>
+                                        <div style="font-size: 11px; font-weight: 600; color: #10b981;">Letters ✓</div>
+                                    </div>
+                                    <div style="background: white; border: 2px solid #10b981; border-radius: 12px; padding: 12px; text-align: center; cursor: pointer;">
+                                        <div style="font-size: 20px; margin-bottom: 4px;">🔢</div>
+                                        <div style="font-size: 11px; font-weight: 600; color: #10b981;">Numbers ✓</div>
+                                    </div>
+                                    <div style="background: white; border: 2px solid #10b981; border-radius: 12px; padding: 12px; text-align: center; cursor: pointer;">
+                                        <div style="font-size: 20px; margin-bottom: 4px;">❗</div>
+                                        <div style="font-size: 11px; font-weight: 600; color: #10b981;">Symbols ✓</div>
+                                    </div>
+                                    <div style="background: white; border: 2px solid #f59e0b; border-radius: 12px; padding: 12px; text-align: center; cursor: pointer;">
+                                        <div style="font-size: 20px; margin-bottom: 4px;">📏</div>
+                                        <div style="font-size: 11px; font-weight: 600; color: #f59e0b;">8+ Length</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 密码提示 -->
+                            <div style="background: #f0f9ff; border-radius: 12px; padding: 12px; margin-bottom: 20px; border-left: 4px solid #3b82f6;">
+                                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                                    <span style="font-size: 16px;">💡</span>
+                                    <span style="font-size: 14px; font-weight: 600; color: #1e40af;">Password Tips:</span>
+                                </div>
+                                <div style="font-size: 12px; color: #1e3a8a; line-height: 1.4;">
+                                    • Use something you remember (like your pet's name)<br>
+                                    • Add numbers and symbols<br>
+                                    • Make it at least 8 characters long
+                                </div>
+                            </div>
+
+                            <!-- 底部按钮 -->
+                            <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 10px;">
+                                <button style="background: white; color: #666; border: 2px solid #e5e7eb; padding: 12px; border-radius: 12px; font-size: 12px; font-weight: 600; cursor: pointer;">
+                                    🔄 Reset
+                                </button>
+                                <button style="background: linear-gradient(135deg, #7c3aed, #a855f7); color: white; border: none; padding: 12px; border-radius: 12px; font-size: 12px; font-weight: 600; cursor: pointer;">
+                                    🚀 Test Password
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="page-label">14. Password Power Game</div>
+                </div>
+
+                <!-- 15. Social Media Safety Game -->
+                <div class="phone-mockup">
+                    <div class="phone-screen" style="background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 50%, #93c5fd 100%);">
+                        <div class="status-bar">
+                            <span>9:41</span>
+                            <span>🔋 100%</span>
+                        </div>
+                        <div class="page-content">
+                            <div class="page-title">
+                                <span class="back-btn">←</span> Social Media Safety 📱
+                            </div>
+                            
+                            <!-- 游戏进度 -->
+                            <div style="background: white; border-radius: 16px; padding: 16px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <span style="font-size: 16px;">🎭</span>
+                                        <span style="font-size: 14px; color: #333; font-weight: 600;">Role Playing</span>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <span style="font-size: 14px; font-weight: 600; color: #1d4ed8;">Scene 2/4</span>
+                                        <span style="font-size: 14px; font-weight: 600; color: #1d4ed8;">50%</span>
+                                    </div>
+                                </div>
+                                <div class="progress-bar" style="height: 10px; background: #dbeafe;">
+                                    <div class="progress-fill" style="width: 50%; background: linear-gradient(90deg, #1d4ed8, #3b82f6);"></div>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; margin-top: 8px;">
+                                    <span style="font-size: 12px; color: #666;">🏆 120 points earned</span>
+                                    <span style="font-size: 12px; color: #1d4ed8;">📱 Learning to share safely!</span>
+                                </div>
+                            </div>
+
+                            <!-- 真实社交媒体界面模拟 -->
+                            <div style="background: white; border-radius: 20px; padding: 16px; margin-bottom: 20px; box-shadow: 0 8px 25px rgba(0,0,0,0.1); border: 3px solid #1d4ed8;">
+                                <!-- 社交媒体应用头部 -->
+                                <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid #e5e7eb; margin-bottom: 16px;">
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <div style="width: 32px; height: 32px; background: linear-gradient(135deg, #3b82f6, #1d4ed8); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-size: 14px; font-weight: bold;">S</div>
+                                        <span style="font-weight: 600; color: #1f2937;">SocialKids</span>
+                                    </div>
+                                    <div style="display: flex; gap: 12px;">
+                                        <div style="width: 24px; height: 24px; background: #f3f4f6; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px;">💬</div>
+                                        <div style="width: 24px; height: 24px; background: #f3f4f6; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px;">🔔</div>
+                                    </div>
+                                </div>
+
+                                <!-- 新帖子创建界面 -->
+                                <div style="background: #f9fafb; border-radius: 12px; padding: 16px; margin-bottom: 16px; border: 2px solid #e5e7eb;">
+                                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+                                        <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #ec4899, #a855f7); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 16px; font-weight: bold;">E</div>
+                                        <div style="flex: 1;">
+                                            <div style="font-weight: 600; color: #333; font-size: 14px;">Emma_Cool_Kid</div>
+                                            <div style="color: #666; font-size: 12px;">Creating a new post...</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- 帖子内容 -->
+                                    <div style="background: white; border-radius: 8px; padding: 12px; margin-bottom: 12px; border: 1px solid #d1d5db;">
+                                        <textarea style="width: 100%; border: none; outline: none; resize: none; font-size: 14px; color: #374151; font-family: inherit;" rows="3" readonly>Just got home from school! Love our new house! 🏠✨ Can't wait to have friends over! #NewHome #123MainStreet #MyAddress</textarea>
+                                    </div>
+
+                                    <!-- 照片预览 -->
+                                    <div style="position: relative; background: #fef2f2; border: 2px dashed #dc2626; border-radius: 8px; padding: 20px; text-align: center; margin-bottom: 12px;">
+                                        <div style="font-size: 48px; margin-bottom: 8px;">🏠</div>
+                                        <div style="font-size: 12px; color: #dc2626; font-weight: 600; margin-bottom: 4px;">📍 House Photo</div>
+                                        <div style="font-size: 11px; color: #dc2626;">Visible: House number, street name, car license plate</div>
+                                        <div style="position: absolute; top: 8px; right: 8px; background: #dc2626; color: white; padding: 4px 6px; border-radius: 4px; font-size: 10px; font-weight: 600; animation: pulse 2s ease-in-out infinite;">⚠️ DANGER</div>
+                                    </div>
+
+                                    <!-- 隐私设置 -->
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding: 8px; background: white; border-radius: 6px; border: 1px solid #d1d5db;">
+                                        <span style="font-size: 12px; color: #6b7280;">👥 Share with:</span>
+                                        <select style="border: 1px solid #d1d5db; border-radius: 4px; padding: 4px 8px; font-size: 12px; background: white;">
+                                            <option>🌍 Everyone (Public)</option>
+                                            <option>👥 Friends Only</option>
+                                            <option>🔒 Only Me</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- 发布按钮 -->
+                                    <div style="display: flex; gap: 8px;">
+                                        <button style="flex: 1; background: #3b82f6; color: white; border: none; border-radius: 6px; padding: 8px 16px; font-size: 12px; font-weight: 600; cursor: pointer;">📤 Share Post</button>
+                                        <button style="background: #f3f4f6; color: #6b7280; border: none; border-radius: 6px; padding: 8px 12px; font-size: 12px;">📝 Edit</button>
+                                    </div>
+                                </div>
+
+                                <!-- 安全警告 -->
+                                <div style="background: linear-gradient(135deg, #fef2f2, #fee2e2); border-radius: 12px; padding: 12px; margin-bottom: 16px; border-left: 4px solid #dc2626;">
+                                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                                        <span style="font-size: 16px;">⚠️</span>
+                                        <span style="font-size: 14px; font-weight: 600; color: #dc2626;">Think Before You Share!</span>
+                                    </div>
+                                    <div style="font-size: 12px; color: #dc2626; line-height: 1.4;">
+                                        This post shows Emma's home address and is set to public. Strangers could see where she lives!
+                                    </div>
+                                </div>
+
+                                <!-- 真实场景说明 -->
+                                <div style="background: #f0f9ff; border-radius: 8px; padding: 12px; margin-bottom: 16px; border-left: 4px solid #0ea5e9;">
+                                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                                        <span style="font-size: 16px;">🎯</span>
+                                        <span style="font-size: 14px; font-weight: 600; color: #0369a1;">Real-World Training:</span>
+                                    </div>
+                                    <div style="font-size: 12px; color: #0c4a6e; line-height: 1.4;">
+                                        This looks exactly like real social media apps (Instagram, TikTok, Snapchat). Practice making smart sharing decisions in this safe environment!
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 选择行动 -->
+                            <div style="margin-bottom: 20px;">
+                                <h3 style="color: #333; margin-bottom: 15px; text-align: center;">🤔 What should Emma do?</h3>
+                                <div style="space-y: 8px;">
+                                    <div style="background: white; border: 2px solid #fee2e2; border-radius: 12px; padding: 12px; margin-bottom: 8px; cursor: pointer; transition: all 0.3s ease;">
+                                        <div style="display: flex; align-items: center; gap: 8px;">
+                                            <span style="color: #dc2626; font-weight: 600;">A)</span>
+                                            <span style="font-size: 13px;">📤 Click "Share Post" - everyone can see it!</span>
+                                        </div>
+                                    </div>
+                                    <div style="background: linear-gradient(135deg, #f0fdf4, #dcfce7); border: 3px solid #10b981; border-radius: 12px; padding: 12px; margin-bottom: 8px; cursor: pointer; position: relative;">
+                                        <div style="display: flex; align-items: center; gap: 8px;">
+                                            <span style="color: #10b981; font-weight: 600;">B)</span>
+                                            <span style="font-size: 13px;">🔒 Change to "Friends Only" and remove address hashtags</span>
+                                        </div>
+                                        <div style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: #10b981; font-size: 16px;">✓</div>
+                                    </div>
+                                    <div style="background: white; border: 2px solid #fee2e2; border-radius: 12px; padding: 12px; margin-bottom: 8px; cursor: pointer;">
+                                        <div style="display: flex; align-items: center; gap: 8px;">
+                                            <span style="color: #dc2626; font-weight: 600;">C)</span>
+                                            <span style="font-size: 13px;">📝 Add more details like school name and schedule</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 底部按钮 -->
+                            <div style="display: flex; gap: 10px;">
+                                <button style="background: white; color: #666; border: 2px solid #e5e7eb; padding: 12px 16px; border-radius: 12px; font-size: 12px; font-weight: 600; cursor: pointer; flex: 1;">
+                                    💡 Hint
+                                </button>
+                                <button style="background: linear-gradient(135deg, #1d4ed8, #3b82f6); color: white; border: none; padding: 12px 16px; border-radius: 12px; font-size: 12px; font-weight: 600; cursor: pointer; flex: 2;">
+                                    Next Scene →
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="page-label">15. Social Media Safety Game</div>
+                </div>
+
+                <!-- 16. Cyber Shield Quick Quiz -->
+                <div class="phone-mockup">
+                    <div class="phone-screen" style="background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 50%, #6ee7b7 100%);">
+                        <div class="status-bar">
+                            <span>9:41</span>
+                            <span>🔋 100%</span>
+                        </div>
+                        <div class="page-content">
+                            <div class="page-title">
+                                <span class="back-btn">←</span> Cyber Shield 🛡️
+                            </div>
+                            
+                            <!-- 快速测验进度 -->
+                            <div style="background: white; border-radius: 16px; padding: 16px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <span style="font-size: 16px;">⚡</span>
+                                        <span style="font-size: 14px; color: #333; font-weight: 600;">Quick Quiz</span>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <span style="font-size: 14px; font-weight: 600; color: #047857;">Question 3/5</span>
+                                        <span style="background: #10b981; color: white; padding: 2px 6px; border-radius: 8px; font-size: 10px;">⚡ FAST</span>
+                                    </div>
+                                </div>
+                                <div class="progress-bar" style="height: 8px; background: #d1fae5;">
+                                    <div class="progress-fill" style="width: 60%; background: linear-gradient(90deg, #047857, #10b981);"></div>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; margin-top: 8px;">
+                                    <span style="font-size: 12px; color: #666;">🏆 2/2 correct so far</span>
+                                    <span style="font-size: 12px; color: #047857;">⏰ 2:30 left</span>
+                                </div>
+                            </div>
+
+                            <!-- 真实邮件界面模拟 -->
+                            <div style="background: white; border-radius: 20px; padding: 16px; margin-bottom: 20px; box-shadow: 0 8px 25px rgba(0,0,0,0.1); border: 3px solid #10b981;">
+                                <!-- 邮件应用头部 -->
+                                <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid #e5e7eb; margin-bottom: 16px;">
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <div style="width: 32px; height: 32px; background: linear-gradient(135deg, #3b82f6, #1d4ed8); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-size: 14px; font-weight: bold;">📧</div>
+                                        <span style="font-weight: 600; color: #1f2937;">Email</span>
+                                    </div>
+                                    <div style="display: flex; gap: 8px;">
+                                        <div style="width: 24px; height: 24px; background: #f3f4f6; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px;">🔍</div>
+                                        <div style="width: 24px; height: 24px; background: #f3f4f6; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px;">⚙️</div>
+                                    </div>
+                                </div>
+
+                                <!-- 邮件内容 -->
+                                <div style="background: #f9fafb; border-radius: 12px; padding: 16px; margin-bottom: 16px; border: 2px solid #e5e7eb;">
+                                    <!-- 邮件头部信息 -->
+                                    <div style="margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid #e5e7eb;">
+                                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 8px;">
+                                            <div>
+                                                <div style="font-weight: 600; color: #333; font-size: 14px; margin-bottom: 2px;">noreply@winnow-prizes.com</div>
+                                                <div style="color: #666; font-size: 12px;">To: emma@email.com</div>
+                                            </div>
+                                            <div style="background: #dc2626; color: white; padding: 4px 6px; border-radius: 4px; font-size: 10px; font-weight: 600;">⚠️ SPAM</div>
+                                        </div>
+                                        <div style="font-weight: 600; color: #333; font-size: 16px;">🎉 CONGRATULATIONS! You've Won $1000! 🎉</div>
+                                        <div style="color: #666; font-size: 12px; margin-top: 4px;">Received: 2 minutes ago</div>
+                                    </div>
+
+                                    <!-- 邮件正文 -->
+                                    <div style="background: white; border-radius: 8px; padding: 12px; margin-bottom: 12px; border: 1px solid #d1d5db;">
+                                        <div style="font-size: 14px; color: #374151; line-height: 1.5; margin-bottom: 12px;">
+                                            Dear Lucky Winner,<br><br>
+                                            Congratulations! You have been selected to receive $1000 cash prize! 💰<br><br>
+                                            To claim your prize, simply click the link below RIGHT NOW! This offer expires in 10 minutes!
+                                        </div>
+                                        
+                                        <!-- 可疑链接 -->
+                                        <div style="background: #fef2f2; border: 2px dashed #dc2626; border-radius: 8px; padding: 12px; text-align: center; margin-bottom: 12px; position: relative;">
+                                            <div style="font-size: 16px; margin-bottom: 8px; animation: pulse 2s ease-in-out infinite;">🎯</div>
+                                            <div style="background: #dc2626; color: white; padding: 8px 16px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-block;">
+                                                🔗 CLICK HERE TO WIN NOW!
+                                            </div>
+                                            <div style="font-size: 10px; color: #dc2626; margin-top: 4px;">http://suspicious-link-123.fake</div>
+                                            <div style="position: absolute; top: 4px; right: 4px; background: #dc2626; color: white; padding: 2px 4px; border-radius: 3px; font-size: 8px; font-weight: 600;">DANGER</div>
+                                        </div>
+
+                                        <div style="font-size: 12px; color: #666; text-align: center;">
+                                            Act fast! Only 47 people will win today!
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 安全警告 -->
+                                <div style="background: linear-gradient(135deg, #fef2f2, #fee2e2); border-radius: 12px; padding: 12px; margin-bottom: 16px; border-left: 4px solid #dc2626;">
+                                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                                        <span style="font-size: 16px;">🚨</span>
+                                        <span style="font-size: 14px; font-weight: 600; color: #dc2626;">Phishing Alert!</span>
+                                    </div>
+                                    <div style="font-size: 12px; color: #dc2626; line-height: 1.4;">
+                                        This email is trying to trick you! Real companies don't send random prize emails with suspicious links.
+                                    </div>
+                                </div>
+
+                                <!-- 真实场景说明 -->
+                                <div style="background: #f0f9ff; border-radius: 8px; padding: 12px; margin-bottom: 16px; border-left: 4px solid #0ea5e9;">
+                                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                                        <span style="font-size: 16px;">🎯</span>
+                                        <span style="font-size: 14px; font-weight: 600; color: #0369a1;">Real-World Training:</span>
+                                    </div>
+                                    <div style="font-size: 12px; color: #0c4a6e; line-height: 1.4;">
+                                        This is exactly what phishing emails look like in real life! Millions of these fake emails are sent every day. Practice spotting them safely here!
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 真实邮件操作选择 -->
+                            <div style="margin-bottom: 20px;">
+                                <h3 style="color: #333; margin-bottom: 15px; text-align: center;">🤔 What should you do with this email?</h3>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+                                    <div style="background: linear-gradient(135deg, #f0fdf4, #dcfce7); border: 3px solid #10b981; border-radius: 12px; padding: 16px; text-align: center; cursor: pointer; transition: all 0.3s ease; position: relative;">
+                                        <div style="font-size: 32px; margin-bottom: 8px;">🗑️</div>
+                                        <div style="font-size: 12px; font-weight: 600; color: #047857;">DELETE & REPORT SPAM</div>
+                                        <div style="position: absolute; top: 8px; right: 8px; color: #10b981; font-size: 16px;">✓</div>
+                                    </div>
+                                    <div style="background: white; border: 2px solid #fee2e2; border-radius: 12px; padding: 16px; text-align: center; cursor: pointer; transition: all 0.3s ease;">
+                                        <div style="font-size: 32px; margin-bottom: 8px;">🖱️</div>
+                                        <div style="font-size: 12px; font-weight: 600; color: #dc2626;">CLICK THE LINK</div>
+                                    </div>
+                                </div>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                                    <div style="background: white; border: 2px solid #fef3c7; border-radius: 12px; padding: 16px; text-align: center; cursor: pointer; transition: all 0.3s ease;">
+                                        <div style="font-size: 32px; margin-bottom: 8px;">👨‍👩‍👧‍👦</div>
+                                        <div style="font-size: 12px; font-weight: 600; color: #f59e0b;">ASK A PARENT</div>
+                                    </div>
+                                    <div style="background: white; border: 2px solid #fee2e2; border-radius: 12px; padding: 16px; text-align: center; cursor: pointer; transition: all 0.3s ease;">
+                                        <div style="font-size: 32px; margin-bottom: 8px;">📤</div>
+                                        <div style="font-size: 12px; font-weight: 600; color: #dc2626;">FORWARD TO FRIENDS</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 提示卡片 -->
+                            <div style="background: #fef3c7; border-radius: 12px; padding: 12px; margin-bottom: 20px; border-left: 4px solid #f59e0b;">
+                                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                                    <span style="font-size: 16px;">💡</span>
+                                    <span style="font-size: 14px; font-weight: 600; color: #92400e;">Quick Tip:</span>
+                                </div>
+                                <div style="font-size: 12px; color: #92400e;">
+                                    Unknown links can be dangerous! Always ask an adult before clicking.
+                                </div>
+                            </div>
+
+                            <!-- 计分板 -->
+                            <div style="background: white; border-radius: 12px; padding: 12px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    <div style="background: #10b981; color: white; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600;">
+                                        🏆 Score: 2/2
+                                    </div>
+                                    <div style="color: #f59e0b; font-size: 12px; font-weight: 600;">⚡ Streak: 2</div>
+                                </div>
+                                <div style="background: linear-gradient(135deg, #047857, #10b981); color: white; padding: 8px 16px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;">
+                                    Next →
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="page-label">16. Cyber Shield Quiz</div>
+                </div>
+
+                <!-- 17. Badges -->
+                <div class="phone-mockup">
+                    <div class="phone-screen">
+                        <div class="status-bar">
+                            <span>9:41</span>
+                            <span>🔋 100%</span>
+                        </div>
+                        <div class="page-content">
+                            <div class="page-title">
+                                <span class="back-btn">←</span> My Badges 🏅
+                            </div>
+                            <div style="text-align: center; margin: 20px 0;">
+                                <h2 style="font-size: 20px; color: #333;">🏆 12 Badges Earned</h2>
+                            </div>
+                            <div class="badges-grid">
+                                <div class="badge-item">
+                                    <div class="badge-icon">🛡️</div>
+                                    <div class="badge-name">Pro</div>
+                                </div>
+                                <div class="badge-item">
+                                    <div class="badge-icon">🔒</div>
+                                    <div class="badge-name">Pwd</div>
+                                </div>
+                                <div class="badge-item">
+                                    <div class="badge-icon">🚫</div>
+                                    <div class="badge-name">Str</div>
+                                </div>
+                                <div class="badge-item">
+                                    <div class="badge-icon">📱</div>
+                                    <div class="badge-name">Soc</div>
+                                </div>
+                                <div class="badge-item">
+                                    <div class="badge-icon">💻</div>
+                                    <div class="badge-name">Cyb</div>
+                                </div>
+                                <div class="badge-item">
+                                    <div class="badge-icon">🎯</div>
+                                    <div class="badge-name">Acc</div>
+                                </div>
+                                <div class="badge-item">
+                                    <div class="badge-icon">⭐</div>
+                                    <div class="badge-name">All</div>
+                                </div>
+                                <div class="badge-item">
+                                    <div class="badge-icon">🏆</div>
+                                    <div class="badge-name">Mas</div>
+                                </div>
+                                <div class="badge-item">
+                                    <div class="badge-icon">🌟</div>
+                                    <div class="badge-name">Exp</div>
+                                </div>
+                                <div class="badge-item">
+                                    <div class="badge-icon">🎖️</div>
+                                    <div class="badge-name">Vet</div>
+                                </div>
+                                <div class="badge-item">
+                                    <div class="badge-icon">🥇</div>
+                                    <div class="badge-name">Chm</div>
+                                </div>
+                                <div class="badge-item">
+                                    <div class="badge-icon">👑</div>
+                                    <div class="badge-name">Leg</div>
+                                </div>
+                            </div>
+                            <div style="text-align: center; margin-top: 20px; color: #666;">
+                                🔒 4 More to Unlock
+                            </div>
+                        </div>
+                        <div class="bottom-nav">
+                            <div class="nav-item">
+                                <div class="nav-icon">🏠</div>
+                                <div>Home</div>
+                            </div>
+                            <div class="nav-item">
+                                <div class="nav-icon">🎮</div>
+                                <div>Games</div>
+                            </div>
+                            <div class="nav-item active">
+                                <div class="nav-icon">🏅</div>
+                                <div>Badge</div>
+                            </div>
+                            <div class="nav-item">
+                                <div class="nav-icon">👤</div>
+                                <div>Me</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="page-label">17. Badges</div>
+                </div>
+
+                <!-- 18. Child Profile -->
+                <div class="phone-mockup">
+                    <div class="phone-screen">
+                        <div class="status-bar">
+                            <span>9:41</span>
+                            <span>🔋 100%</span>
+                        </div>
+                        <div class="page-content">
+                            <div class="page-title">
+                                <span class="back-btn">←</span> My Profile 👤
+                            </div>
+                            <div style="text-align: center; margin: 30px 0;">
+                                <div style="font-size: 48px; margin-bottom: 10px;">👧</div>
+                                <h2 style="font-size: 24px; color: #333;">Emma</h2>
+                                <p style="color: #666; font-size: 16px;">Age: 10</p>
+                            </div>
+                            <div class="stats-card">
+                                <h3 style="color: #333; margin-bottom: 15px;">📊 My Stats</h3>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                                    <div class="stat-item">
+                                        <div class="stat-number">🏆 1,250</div>
+                                        <div class="stat-label">Total Points</div>
+                                    </div>
+                                    <div class="stat-item">
+                                        <div class="stat-number">🏅 12</div>
+                                        <div class="stat-label">Badges Earned</div>
+                                    </div>
+                                    <div class="stat-item">
+                                        <div class="stat-number">🎯 8</div>
+                                        <div class="stat-label">Missions Done</div>
+                                    </div>
+                                    <div class="stat-item">
+                                        <div class="stat-number">📅 15</div>
+                                        <div class="stat-label">Days Active</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="stats-card">
+                                <h3 style="color: #333; margin-bottom: 15px;">🎯 Skill Levels</h3>
+                                <div class="skill-bar">
+                                    <span class="skill-name">Password Safety:</span>
+                                    <div class="skill-progress">
+                                        <div class="skill-fill" style="width: 90%;"></div>
+                                    </div>
+                                </div>
+                                <div class="skill-bar">
+                                    <span class="skill-name">Stranger Awareness:</span>
+                                    <div class="skill-progress">
+                                        <div class="skill-fill" style="width: 75%;"></div>
+                                    </div>
+                                </div>
+                                <div class="skill-bar">
+                                    <span class="skill-name">Social Media:</span>
+                                    <div class="skill-progress">
+                                        <div class="skill-fill" style="width: 50%;"></div>
+                                    </div>
+                                </div>
+                                <div class="skill-bar">
+                                    <span class="skill-name">Cyberbullying:</span>
+                                    <div class="skill-progress">
+                                        <div class="skill-fill" style="width: 30%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bottom-nav">
+                            <div class="nav-item">
+                                <div class="nav-icon">🏠</div>
+                                <div>Home</div>
+                            </div>
+                            <div class="nav-item">
+                                <div class="nav-icon">🎮</div>
+                                <div>Games</div>
+                            </div>
+                            <div class="nav-item">
+                                <div class="nav-icon">🏅</div>
+                                <div>Badge</div>
+                            </div>
+                            <div class="nav-item active">
+                                <div class="nav-icon">👤</div>
+                                <div>Me</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="page-label">18. Child Profile</div>
+                </div>
+
+
+                <!-- 19. Parent Home -->
+                <div class="phone-mockup">
+                    <div class="phone-screen">
+                        <div class="status-bar">
+                            <span>9:41</span>
+                            <span>🔋 100%</span>
+                        </div>
+                        <div class="page-content">
+                            <div style="margin-bottom: 20px;">
+                                <h1 style="font-size: 20px; color: #333;">👋 Hello, Sarah</h1>
+                            </div>
+                            <div style="margin: 20px 0;">
+                                <h3 style="color: #333; margin-bottom: 15px;">👧 Emma's Progress Today</h3>
+                            </div>
+                            <div class="stats-card">
+                                <h3 style="color: #333; margin-bottom: 15px;">📊 Daily Summary</h3>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                                    <div class="stat-item">
+                                        <div class="stat-number">🕐 30 min</div>
+                                        <div class="stat-label">learning time</div>
+                                    </div>
+                                    <div class="stat-item">
+                                        <div class="stat-number">🎯 2</div>
+                                        <div class="stat-label">missions completed</div>
+                                    </div>
+                                    <div class="stat-item">
+                                        <div class="stat-number">🏆 150</div>
+                                        <div class="stat-label">points earned</div>
+                                    </div>
+                                    <div class="stat-item">
+                                        <div class="stat-number">🏅 1</div>
+                                        <div class="stat-label">new badge unlocked</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="stats-card">
+                                <h3 style="color: #333; margin-bottom: 15px;">🎯 Recent Activities</h3>
+                                <div style="margin: 10px 0; display: flex; justify-content: space-between; align-items: center;">
+                                    <span>✅ Stranger Danger</span>
+                                    <span style="color: #10b981; font-weight: 600;">(95%)</span>
+                                </div>
+                                <div style="margin: 10px 0; display: flex; justify-content: space-between; align-items: center;">
+                                    <span>✅ Password Power</span>
+                                    <span style="color: #10b981; font-weight: 600;">(88%)</span>
+                                </div>
+                                <div style="margin: 10px 0; display: flex; justify-content: space-between; align-items: center;">
+                                    <span>🔄 Social Media</span>
+                                    <span style="color: #f59e0b; font-weight: 600;">(In Prog.)</span>
+                                </div>
+                            </div>
+                            <!-- 家长指导重点区域 -->
+                            <div style="background: linear-gradient(135deg, #fef3c7, #fde68a); border-radius: 16px; padding: 20px; margin: 20px 0; border: 3px solid #f59e0b; position: relative; overflow: hidden;">
+                                <div style="position: absolute; top: -10px; right: -10px; font-size: 40px; opacity: 0.2; color: #f59e0b;">💡</div>
+                                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 15px;">
+                                    <div style="background: #f59e0b; color: white; padding: 8px; border-radius: 12px; font-size: 18px;">💡</div>
+                                    <h3 style="color: #92400e; margin: 0; font-size: 18px; font-weight: 700;">Parental Guidance</h3>
+                                    <div style="background: #dc2626; color: white; padding: 4px 8px; border-radius: 12px; font-size: 10px; font-weight: 600; margin-left: auto;">IMPORTANT</div>
+                                </div>
+                                
+                                <div style="background: white; border-radius: 12px; padding: 16px; margin-bottom: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                                    <h4 style="color: #92400e; margin-bottom: 12px; font-size: 16px; font-weight: 600;">🎯 Today's Focus:</h4>
+                                    <div style="background: #fef3c7; border-radius: 8px; padding: 12px; margin-bottom: 12px; border-left: 4px solid #f59e0b;">
+                                        <p style="color: #92400e; font-size: 14px; line-height: 1.5; margin: 0; font-weight: 500;">
+                                            "Discuss social media privacy settings with Emma. Practice creating strong passwords together."
+                                        </p>
+                                    </div>
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                                        <button style="background: #f59e0b; color: white; border: none; padding: 8px 12px; border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer;">
+                                            📱 Privacy Guide
+                                        </button>
+                                        <button style="background: #7c3aed; color: white; border: none; padding: 8px 12px; border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer;">
+                                            🔒 Password Tips
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div style="background: white; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                                    <h4 style="color: #92400e; margin-bottom: 12px; font-size: 16px; font-weight: 600;">💬 Conversation Starters:</h4>
+                                    <div style="space-y: 8px;">
+                                        <div style="background: #f0f9ff; border-radius: 8px; padding: 10px; margin-bottom: 8px; border-left: 3px solid #3b82f6;">
+                                            <p style="color: #1e40af; font-size: 13px; margin: 0; font-weight: 500;">
+                                                "What did you learn about passwords today?"
+                                            </p>
+                                        </div>
+                                        <div style="background: #f0fdf4; border-radius: 8px; padding: 10px; margin-bottom: 8px; border-left: 3px solid #10b981;">
+                                            <p style="color: #047857; font-size: 13px; margin: 0; font-weight: 500;">
+                                                "Can you show me how to make our photos private?"
+                                            </p>
+                                        </div>
+                                        <div style="background: #fef7ff; border-radius: 8px; padding: 10px; border-left: 3px solid #a855f7;">
+                                            <p style="color: #7c3aed; font-size: 13px; margin: 0; font-weight: 500;">
+                                                "What would you do if a stranger messaged you?"
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bottom-nav">
+                            <div class="nav-item active">
+                                <div class="nav-icon">🏠</div>
+                                <div>Home</div>
+                            </div>
+                            <div class="nav-item">
+                                <div class="nav-icon">📊</div>
+                                <div>Dash</div>
+                            </div>
+                            <div class="nav-item">
+                                <div class="nav-icon">📋</div>
+                                <div>Rept</div>
+                            </div>
+                            <div class="nav-item">
+                                <div class="nav-icon">⚙️</div>
+                                <div>Set</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="page-label">19. Parent Home</div>
+                </div>
+
+                <!-- 20. Parent Dashboard -->
+                <div class="phone-mockup">
+                    <div class="phone-screen">
+                        <div class="status-bar">
+                            <span>9:41</span>
+                            <span>🔋 100%</span>
+                        </div>
+                        <div class="page-content">
+                            <div class="page-title">
+                                <span class="back-btn">←</span> Learning Dashboard 📊
+                            </div>
+                            <div style="margin: 20px 0;">
+                                <h3 style="color: #333; margin-bottom: 15px;">📈 Emma's Learning Analytics</h3>
+                            </div>
+                            <div class="stats-card">
+                                <h3 style="color: #333; margin-bottom: 15px;">📊 Skill Mastery</h3>
+                                <div class="skill-bar">
+                                    <span class="skill-name">Password Safety</span>
+                                    <div class="skill-progress">
+                                        <div class="skill-fill" style="width: 90%;"></div>
+                                    </div>
+                                </div>
+                                <div class="skill-bar">
+                                    <span class="skill-name">Stranger Danger</span>
+                                    <div class="skill-progress">
+                                        <div class="skill-fill" style="width: 75%;"></div>
+                                    </div>
+                                </div>
+                                <div class="skill-bar">
+                                    <span class="skill-name">Social Media</span>
+                                    <div class="skill-progress">
+                                        <div class="skill-fill" style="width: 50%;"></div>
+                                    </div>
+                                </div>
+                                <div class="skill-bar">
+                                    <span class="skill-name">Cyberbullying</span>
+                                    <div class="skill-progress">
+                                        <div class="skill-fill" style="width: 30%;"></div>
+                                    </div>
+                                </div>
+                                <div class="skill-bar">
+                                    <span class="skill-name">Online Etiquette</span>
+                                    <div class="skill-progress">
+                                        <div class="skill-fill" style="width: 40%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="stats-card">
+                                <h3 style="color: #333; margin-bottom: 15px;">📅 Weekly Progress</h3>
+                                <div class="chart-container">
+                                    <div class="chart-bar" style="height: 40%;"></div>
+                                    <div class="chart-bar" style="height: 60%;"></div>
+                                    <div class="chart-bar" style="height: 40%;"></div>
+                                    <div class="chart-bar" style="height: 80%;"></div>
+                                    <div class="chart-bar" style="height: 20%;"></div>
+                                    <div class="chart-bar" style="height: 60%;"></div>
+                                    <div class="chart-bar" style="height: 40%;"></div>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; font-size: 10px; color: #666; margin-top: 5px;">
+                                    <span>Mon</span>
+                                    <span>Tue</span>
+                                    <span>Wed</span>
+                                    <span>Thu</span>
+                                    <span>Fri</span>
+                                    <span>Sat</span>
+                                    <span>Sun</span>
+                                </div>
+                            </div>
+                            <!-- 家长指导提醒 -->
+                            <div style="background: linear-gradient(135deg, #fef3c7, #fde68a); border-radius: 16px; padding: 18px; margin: 20px 0; border: 2px solid #f59e0b; position: relative;">
+                                <div style="position: absolute; top: -8px; right: -8px; font-size: 30px; opacity: 0.3; color: #f59e0b;">💡</div>
+                                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+                                    <div style="background: #f59e0b; color: white; padding: 6px; border-radius: 8px; font-size: 14px;">💡</div>
+                                    <h4 style="color: #92400e; margin: 0; font-size: 16px; font-weight: 600;">Guidance Alert</h4>
+                                    <div style="background: #dc2626; color: white; padding: 2px 6px; border-radius: 8px; font-size: 9px; font-weight: 600; margin-left: auto;">NEW</div>
+                                </div>
+                                <div style="background: white; border-radius: 10px; padding: 12px; margin-bottom: 10px;">
+                                    <p style="color: #92400e; font-size: 14px; margin: 0; font-weight: 500; line-height: 1.4;">
+                                        Emma needs help with <strong>social media privacy</strong>. Time for a parent-child conversation!
+                                    </p>
+                                </div>
+                                <div style="display: flex; gap: 8px;">
+                                    <button style="background: #f59e0b; color: white; border: none; padding: 6px 12px; border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer; flex: 1;">
+                                        📱 Start Guidance
+                                    </button>
+                                    <button style="background: white; color: #92400e; border: 1px solid #f59e0b; padding: 6px 12px; border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer;">
+                                        Later
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div style="background: #f0f9ff; border-radius: 12px; padding: 15px; margin: 20px 0; text-align: center; border-left: 4px solid #3b82f6;">
+                                <p style="color: #1e40af; font-weight: 600; margin: 0;">🎯 Recommended Next: Cyberbullying Prevention</p>
+                            </div>
+                        </div>
+                        <div class="bottom-nav">
+                            <div class="nav-item">
+                                <div class="nav-icon">🏠</div>
+                                <div>Home</div>
+                            </div>
+                            <div class="nav-item active">
+                                <div class="nav-icon">📊</div>
+                                <div>Dash</div>
+                            </div>
+                            <div class="nav-item">
+                                <div class="nav-icon">📋</div>
+                                <div>Rept</div>
+                            </div>
+                            <div class="nav-item">
+                                <div class="nav-icon">⚙️</div>
+                                <div>Set</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="page-label">20. Parent Dashboard</div>
+                </div>
+
+                <!-- 21. Parent Reports -->
+                <div class="phone-mockup">
+                    <div class="phone-screen">
+                        <div class="status-bar">
+                            <span>9:41</span>
+                            <span>🔋 100%</span>
+                        </div>
+                        <div class="page-content">
+                            <div class="page-title">
+                                <span class="back-btn">←</span> Learning Reports 📋
+                            </div>
+                            <div style="margin: 20px 0;">
+                                <h3 style="color: #333; margin-bottom: 15px;">📊 Monthly Report - March</h3>
+                            </div>
+                            <div class="stats-card">
+                                <div style="text-align: center; margin-bottom: 20px;">
+                                    <div style="font-size: 24px; font-weight: bold; color: #10b981;">🏆 Overall Score: 85/100</div>
+                                </div>
+                                <div style="margin: 15px 0;">
+                                    <h4 style="color: #10b981; margin-bottom: 10px;">✅ Strengths:</h4>
+                                    <ul style="list-style: none; padding: 0; color: #374151; font-size: 14px;">
+                                        <li style="margin: 5px 0;">• Password creation</li>
+                                        <li style="margin: 5px 0;">• Stranger recognition</li>
+                                        <li style="margin: 5px 0;">• Safe browsing habits</li>
+                                    </ul>
+                                </div>
+                                <div style="margin: 15px 0;">
+                                    <h4 style="color: #f59e0b; margin-bottom: 10px;">⚠️ Areas to Improve:</h4>
+                                    <ul style="list-style: none; padding: 0; color: #374151; font-size: 14px;">
+                                        <li style="margin: 5px 0;">• Social media sharing</li>
+                                        <li style="margin: 5px 0;">• Cyberbullying response</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <!-- 强化的家长指导区域 -->
+                            <div style="background: linear-gradient(135deg, #fef3c7, #fde68a); border-radius: 16px; padding: 20px; margin: 20px 0; border: 3px solid #f59e0b; position: relative; overflow: hidden;">
+                                <div style="position: absolute; top: -15px; right: -15px; font-size: 60px; opacity: 0.1; color: #f59e0b;">💡</div>
+                                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 20px;">
+                                    <div style="background: #f59e0b; color: white; padding: 10px; border-radius: 12px; font-size: 20px;">💡</div>
+                                    <h3 style="color: #92400e; margin: 0; font-size: 20px; font-weight: 700;">Detailed Parental Guidance</h3>
+                                    <div style="background: #dc2626; color: white; padding: 4px 8px; border-radius: 12px; font-size: 10px; font-weight: 600; margin-left: auto;">ACTION NEEDED</div>
+                                </div>
+
+                                <!-- 主要指导内容 -->
+                                <div style="background: white; border-radius: 12px; padding: 18px; margin-bottom: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border-left: 4px solid #f59e0b;">
+                                    <h4 style="color: #92400e; margin-bottom: 15px; font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+                                        <span>🎯</span> Priority Actions This Week:
+                                    </h4>
+                                    <div style="background: #fef3c7; border-radius: 10px; padding: 15px; margin-bottom: 15px;">
+                                        <p style="color: #92400e; font-size: 15px; line-height: 1.6; margin: 0; font-weight: 500;">
+                                            "Discuss social media privacy settings with Emma. Practice creating strong passwords together."
+                                        </p>
+                                    </div>
+                                    
+                                    <!-- 具体行动步骤 -->
+                                    <div style="margin-bottom: 15px;">
+                                        <h5 style="color: #92400e; margin-bottom: 10px; font-size: 14px; font-weight: 600;">📋 Step-by-Step Guide:</h5>
+                                        <div style="space-y: 8px;">
+                                            <div style="display: flex; align-items: start; gap: 8px; margin-bottom: 8px;">
+                                                <span style="background: #3b82f6; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; flex-shrink: 0;">1</span>
+                                                <span style="color: #374151; font-size: 13px; line-height: 1.4;">Open Emma's social media apps together</span>
+                                            </div>
+                                            <div style="display: flex; align-items: start; gap: 8px; margin-bottom: 8px;">
+                                                <span style="background: #10b981; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; flex-shrink: 0;">2</span>
+                                                <span style="color: #374151; font-size: 13px; line-height: 1.4;">Review current privacy settings</span>
+                                            </div>
+                                            <div style="display: flex; align-items: start; gap: 8px; margin-bottom: 8px;">
+                                                <span style="background: #f59e0b; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; flex-shrink: 0;">3</span>
+                                                <span style="color: #374151; font-size: 13px; line-height: 1.4;">Practice creating a new strong password</span>
+                                            </div>
+                                            <div style="display: flex; align-items: start; gap: 8px;">
+                                                <span style="background: #7c3aed; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; flex-shrink: 0;">4</span>
+                                                <span style="color: #374151; font-size: 13px; line-height: 1.4;">Discuss what information is safe to share</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- 快速行动按钮 -->
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                                        <button style="background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: white; border: none; padding: 10px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer;">
+                                            📱 Privacy Checklist
+                                        </button>
+                                        <button style="background: linear-gradient(135deg, #7c3aed, #5b21b6); color: white; border: none; padding: 10px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer;">
+                                            🔒 Password Generator
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- 对话建议 -->
+                                <div style="background: white; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                                    <h4 style="color: #92400e; margin-bottom: 12px; font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+                                        <span>💬</span> Conversation Scripts:
+                                    </h4>
+                                    <div style="space-y: 10px;">
+                                        <div style="background: #f0f9ff; border-radius: 8px; padding: 12px; border-left: 3px solid #3b82f6;">
+                                            <div style="color: #1e40af; font-size: 12px; font-weight: 600; margin-bottom: 4px;">About Privacy:</div>
+                                            <p style="color: #1e3a8a; font-size: 13px; margin: 0; font-style: italic;">
+                                                "Let's check who can see your photos. Should strangers be able to see where we live?"
+                                            </p>
+                                        </div>
+                                        <div style="background: #fef7ff; border-radius: 8px; padding: 12px; border-left: 3px solid #a855f7;">
+                                            <div style="color: #7c3aed; font-size: 12px; font-weight: 600; margin-bottom: 4px;">About Passwords:</div>
+                                            <p style="color: #581c87; font-size: 13px; margin: 0; font-style: italic;">
+                                                "Can you help me make a password that's strong like a superhero?"
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 15px; margin-top: 20px;">
+                                <button class="btn-secondary" style="flex: 1; font-size: 14px;">
+                                    📧 Email Report
+                                </button>
+                                <button class="btn-primary" style="flex: 1; font-size: 14px;">
+                                    📄 Download PDF
+                                </button>
+                            </div>
+                        </div>
+                        <div class="bottom-nav">
+                            <div class="nav-item">
+                                <div class="nav-icon">🏠</div>
+                                <div>Home</div>
+                            </div>
+                            <div class="nav-item">
+                                <div class="nav-icon">📊</div>
+                                <div>Dash</div>
+                            </div>
+                            <div class="nav-item active">
+                                <div class="nav-icon">📋</div>
+                                <div>Rept</div>
+                            </div>
+                            <div class="nav-item">
+                                <div class="nav-icon">⚙️</div>
+                                <div>Set</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="page-label">21. Parent Reports</div>
+                </div>
+
+                <!-- 22. Parent Settings -->
+                <div class="phone-mockup">
+                    <div class="phone-screen">
+                        <div class="status-bar">
+                            <span>9:41</span>
+                            <span>🔋 100%</span>
+                        </div>
+                        <div class="page-content">
+                            <div class="page-title">
+                                <span class="back-btn">←</span> Settings ⚙️
+                            </div>
+                            <div style="margin: 20px 0;">
+                                <h3 style="color: #333; margin-bottom: 15px;">👤 Account Information</h3>
+                            </div>
+                            <div class="stats-card">
+                                <div style="margin: 10px 0; color: #374151;">📧 sarah@example.com</div>
+                                <div style="margin: 10px 0; color: #374151;">👤 Sarah Johnson</div>
+                                <div style="margin: 10px 0; color: #374151;">👧 Child: Emma (Age 10)</div>
+                                <div style="margin: 10px 0; color: #374151;">🔗 Binding Code: ABC123</div>
+                            </div>
+                            <div style="margin: 30px 0;">
+                                <h3 style="color: #333; margin-bottom: 15px;">🔒 Security & Privacy</h3>
+                            </div>
+                            <div class="stats-card">
+                                <div class="setting-item">
+                                    <span>🔑 Change Password</span>
+                                    <span style="color: #3b82f6;">></span>
+                                </div>
+                                <div class="setting-item">
+                                    <span>📱 Two-Factor Auth</span>
+                                    <div class="toggle active"></div>
+                                </div>
+                                <div class="setting-item">
+                                    <span>🔔 Email Notifications</span>
+                                    <div class="toggle active"></div>
+                                </div>
+                                <div class="setting-item">
+                                    <span>📊 Data Sharing</span>
+                                    <div class="toggle"></div>
+                                </div>
+                            </div>
+                            <div style="margin: 30px 0;">
+                                <h3 style="color: #333; margin-bottom: 15px;">📱 App Preferences</h3>
+                            </div>
+                            <div class="stats-card">
+                                <div class="setting-item">
+                                    <span>🌙 Dark Mode</span>
+                                    <div class="toggle"></div>
+                                </div>
+                                <div class="setting-item">
+                                    <span>🔊 Sound Effects</span>
+                                    <div class="toggle active"></div>
+                                </div>
+                                <div class="setting-item">
+                                    <span>📧 Weekly Reports</span>
+                                    <div class="toggle active"></div>
+                                </div>
+                                <div class="setting-item">
+                                    <span style="color: #ef4444;">🗑️ Delete Account</span>
+                                    <span style="color: #ef4444;">></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bottom-nav">
+                            <div class="nav-item">
+                                <div class="nav-icon">🏠</div>
+                                <div>Home</div>
+                            </div>
+                            <div class="nav-item">
+                                <div class="nav-icon">📊</div>
+                                <div>Dash</div>
+                            </div>
+                            <div class="nav-item">
+                                <div class="nav-icon">📋</div>
+                                <div>Rept</div>
+                            </div>
+                            <div class="nav-item active">
+                                <div class="nav-icon">⚙️</div>
+                                <div>Set</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="page-label">22. Parent Settings</div>
+                </div>
+
+            </div>
+    </div>
+
+    <script>
+        // 添加高级交互效果
+        document.addEventListener('DOMContentLoaded', function() {
+            // 创建动态背景粒子
+            createFloatingParticles();
+            
+            // 手机框架悬停效果
+            const phones = document.querySelectorAll('.phone-mockup');
+            phones.forEach((phone, index) => {
+                // 添加进入动画延迟
+                phone.style.animationDelay = `${index * 0.1}s`;
+                
+                phone.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-15px) scale(1.03)';
+                    this.style.filter = 'brightness(1.05)';
+                    
+                    // 添加光晕效果
+                    this.style.boxShadow = `
+                        0 35px 70px rgba(0, 0, 0, 0.5),
+                        0 15px 30px rgba(0, 0, 0, 0.3),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.15),
+                        0 0 50px rgba(255, 255, 255, 0.1),
+                        0 0 100px rgba(168, 85, 247, 0.1)
+                    `;
+                });
+                
+                phone.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0) scale(1)';
+                    this.style.filter = 'brightness(1)';
+                    this.style.boxShadow = `
+                        0 25px 50px rgba(0, 0, 0, 0.4),
+                        0 10px 20px rgba(0, 0, 0, 0.2),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                        inset 0 -1px 0 rgba(0, 0, 0, 0.5)
+                    `;
+                });
+            });
+
+            // 按钮点击效果
+            const buttons = document.querySelectorAll('.btn-primary, .btn-secondary');
+            buttons.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    this.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        this.style.transform = 'scale(1)';
+                    }, 150);
+                });
+            });
+
+            // 输入框聚焦效果
+            const inputs = document.querySelectorAll('.input-field, .code-digit');
+            inputs.forEach(input => {
+                input.addEventListener('focus', function() {
+                    this.style.transform = 'scale(1.02)';
+                });
+                input.addEventListener('blur', function() {
+                    this.style.transform = 'scale(1)';
+                });
+            });
+
+            // 导航项点击效果
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    // 移除同级的active类
+                    const siblings = this.parentNode.querySelectorAll('.nav-item');
+                    siblings.forEach(sibling => sibling.classList.remove('active'));
+                    // 添加active类到当前项
+                    this.classList.add('active');
+                });
+            });
+
+            // 开关切换效果
+            const toggles = document.querySelectorAll('.toggle');
+            toggles.forEach(toggle => {
+                toggle.addEventListener('click', function() {
+                    this.classList.toggle('active');
+                });
+            });
+
+            // 年龄选择器
+            const ageBtns = document.querySelectorAll('.age-btn');
+            ageBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // 移除其他选中状态
+                    const siblings = this.parentNode.querySelectorAll('.age-btn');
+                    siblings.forEach(sibling => sibling.classList.remove('selected'));
+                    // 添加选中状态
+                    this.classList.add('selected');
+                });
+            });
+
+            // 头像选择器
+            const avatarOptions = document.querySelectorAll('.avatar-option');
+            avatarOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    // 移除其他选中状态
+                    const siblings = this.parentNode.querySelectorAll('.avatar-option');
+                    siblings.forEach(sibling => sibling.classList.remove('selected'));
+                    // 添加选中状态
+                    this.classList.add('selected');
+                });
+            });
+
+            // 答案选项点击效果
+            const answerOptions = document.querySelectorAll('.answer-option');
+            answerOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    // 移除其他选中状态
+                    const siblings = this.parentNode.querySelectorAll('.answer-option');
+                    siblings.forEach(sibling => {
+                        sibling.style.borderColor = '#e5e7eb';
+                        sibling.style.background = 'white';
+                    });
+                    // 添加选中状态
+                    this.style.borderColor = '#10b981';
+                    this.style.background = '#f0fdf4';
+                });
+            });
+
+            // 添加滚动视差效果
+            window.addEventListener('scroll', function() {
+                const scrolled = window.pageYOffset;
+                const parallax = document.querySelector('.header');
+                const speed = scrolled * 0.5;
+                parallax.style.transform = `translateY(${speed}px)`;
+            });
+
+            // 添加页面加载完成提示
+            setTimeout(() => {
+                console.log('🏰 SafeLand 高级界面展示已加载完成！');
+                console.log('📱 包含17个完整页面的移动端设计');
+                console.log('🎨 现代扁平化 + 高级视觉效果');
+                console.log('✨ 毛玻璃效果 + 动态交互 + 专业配色');
+            }, 1000);
+        });
+
+        // 创建浮动粒子背景
+        function createFloatingParticles() {
+            const particleCount = 20;
+            const body = document.body;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.style.cssText = `
+                    position: fixed;
+                    width: ${Math.random() * 4 + 2}px;
+                    height: ${Math.random() * 4 + 2}px;
+                    background: rgba(255, 255, 255, ${Math.random() * 0.3 + 0.1});
+                    border-radius: 50%;
+                    pointer-events: none;
+                    z-index: 1;
+                    animation: float ${Math.random() * 3 + 2}s ease-in-out infinite;
+                    animation-delay: ${Math.random() * 2}s;
+                    left: ${Math.random() * 100}vw;
+                    top: ${Math.random() * 100}vh;
+                `;
+                body.appendChild(particle);
+            }
+        }
+
+        // 添加鼠标跟随光效
+        document.addEventListener('mousemove', function(e) {
+            const cursor = document.querySelector('.cursor-glow') || createCursorGlow();
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        function createCursorGlow() {
+            const glow = document.createElement('div');
+            glow.className = 'cursor-glow';
+            glow.style.cssText = `
+                position: fixed;
+                width: 20px;
+                height: 20px;
+                background: radial-gradient(circle, rgba(168, 85, 247, 0.3) 0%, transparent 70%);
+                border-radius: 50%;
+                pointer-events: none;
+                z-index: 9999;
+                transform: translate(-50%, -50%);
+                transition: all 0.1s ease;
+            `;
+            document.body.appendChild(glow);
+            return glow;
+        }
+    </script>
+</body>
+</html>
